@@ -9,7 +9,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Leo — your personal assistant",
+  title: "Leo, your personal assistant",
   description:
     "Leo is a personal assistant that chats, remembers what you tell it, and looks things up on the web. Runs on your machine, on Groq's free tier.",
 };
