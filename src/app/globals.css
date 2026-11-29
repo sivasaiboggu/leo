@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* Warm paper neutrals. Hex fallbacks sit beside each token. */
+  --color-paper: oklch(0.976 0.006 95); /* #faf9f5 */
+  --color-surface: oklch(1 0 0); /* #ffffff */
+  --color-raised: oklch(0.965 0.006 95); /* #f3f1ea */
+  --color-ink: oklch(0.23 0.008 90); /* #201f1c */
+  --color-muted: oklch(0.55 0.01 90); /* #767165 */
+  --color-faint: oklch(0.68 0.008 90); /* #9a958a */
+  --color-line: oklch(0.91 0.006 95); /* #e8e4da */
+  --color-line-strong: oklch(0.84 0.008 95); /* #d5d0c3 */
+
+  /* One accent: deep green. Used for the send button, active states, links. */
+  --color-accent: oklch(0.38 0.075 155); /* #2c5c39 */
+  --color-accent-strong: oklch(0.32 0.075 155); /* #23492e */
+  --color-accent-soft: oklch(0.94 0.02 155); /* #e9f0e7 */
+  --color-on-accent: oklch(0.99 0 0); /* #fdfdfc */
+}
+
+.dark {
+  --color-paper: oklch(0.17 0.005 90); /* #171715 */
+  --color-surface: oklch(0.21 0.005 90); /* #1e1e1b */
+  --color-raised: oklch(0.24 0.005 90); /* #242422 */
+  --color-ink: oklch(0.93 0.005 95); /* #efede6 */
+  --color-muted: oklch(0.68 0.01 90); /* #a39e92 */
+  --color-faint: oklch(0.52 0.008 90); /* #777268 */
+  --color-line: oklch(0.28 0.005 90); /* #2b2a26 */
+  --color-line-strong: oklch(0.36 0.005 90); /* #3a3934 */
+  --color-accent: oklch(0.74 0.075 155); /* #8fc79b */
+  --color-accent-strong: oklch(0.8 0.07 155); /* #a5d6ae */
+  --color-accent-soft: oklch(0.26 0.03 155); /* #223528 */
+  --color-on-accent: oklch(0.16 0.02 155); /* #12241a */
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-message-in {
+  animation: message-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-message-in {
+    animation: none;
+  }
+}
