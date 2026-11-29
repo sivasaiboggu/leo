@@ -8,37 +8,37 @@ import type { Message } from "@/lib/types";
 
 function CodeBlock({ children }: { children?: React.ReactNode }) {
   const preRef = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const copy = async () => {
     const text = preRef.current?.innerText ?? "";
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      setCopyStatus("copied");
     } catch {
-      // Clipboard is unavailable; the code is still readable in place.
+      setCopyStatus("failed");
     }
   };
 
   return (
-    <div className="relative my-3">
-      <pre
-        ref={preRef}
-        className="overflow-x-auto rounded-xl bg-raised p-4 font-mono text-[13px] leading-6"
-      >
+    <div className="my-4 overflow-hidden rounded-xl border border-line bg-raised">
+      <div className="flex items-center justify-between gap-3 px-3 pt-1">
+        <span role="status" className="text-xs text-muted">
+          {copyStatus === "copied" ? "Code copied" : copyStatus === "failed" ? "Select and copy the code manually." : ""}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:text-ink"
+        >
+          {copyStatus === "copied" ? <Check size={14} /> : <Copy size={14} />}
+          Copy code
+        </button>
+      </div>
+      <pre ref={preRef} tabIndex={0} className="overflow-x-auto px-4 pb-4 pt-2 font-mono text-detail leading-relaxed focus-visible:outline-offset-[-2px]">
         {children}
       </pre>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label="Copy code"
-        className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-xs text-muted shadow-sm ring-1 ring-line transition-colors hover:text-ink"
-      >
-        {copied ? <Check size={13} /> : <Copy size={13} />}
-        {copied ? "Copied" : "Copy"}
-      </button>
     </div>
   );
 }
@@ -55,13 +55,6 @@ const markdownComponents = {
     </a>
   ),
   pre: ({ children }: { children?: React.ReactNode }) => <CodeBlock>{children}</CodeBlock>,
-  code: ({ className, children }: { className?: string; children?: React.ReactNode }) => {
-    const isBlock = className?.includes("language-");
-    if (isBlock) return <code className={className}>{children}</code>;
-    return (
-      <code className="rounded-md bg-raised px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>
-    );
-  },
   ul: ({ children }: { children?: React.ReactNode }) => (
     <ul className="my-2 list-disc space-y-1 pl-5">{children}</ul>
   ),
@@ -101,13 +94,14 @@ interface MessageItemProps {
   assistantName: string;
   memoryById: Map<string, string>;
   streaming?: boolean;
+  toolStatus?: string | null;
 }
 
-export default function MessageItem({ message, assistantName, memoryById, streaming }: MessageItemProps) {
+export default function MessageItem({ message, assistantName, memoryById, streaming, toolStatus }: MessageItemProps) {
   if (message.role === "user") {
     return (
-      <div className="animate-message-in flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-raised px-4 py-3 text-[15px] leading-7">
+      <div className="flex justify-end">
+        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-2xl bg-accent-soft px-4 py-3 text-reading leading-relaxed">
           {message.content}
         </div>
       </div>
@@ -119,34 +113,34 @@ export default function MessageItem({ message, assistantName, memoryById, stream
     .filter((fact): fact is string => typeof fact === "string");
 
   return (
-    <div className="animate-message-in flex gap-3">
+    <div className="flex gap-3">
       <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent">
         {assistantName.charAt(0).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">
         <p className="mb-1 text-[13px] font-medium leading-5 text-muted">{assistantName}</p>
-        <div className="text-[15px] text-ink">
+        <div className="message-markdown text-reading text-ink">
           {message.content ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {message.content}
             </ReactMarkdown>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-muted">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-              Thinking…
+            <span role={streaming ? "status" : undefined} className="inline-flex items-center gap-2 text-muted">
+              <span className="h-2 w-2 rounded-full bg-accent" />
+              {streaming ? toolStatus ?? "Thinking…" : "No reply."}
             </span>
           )}
           {streaming && message.content && (
-            <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse rounded-sm bg-accent align-middle" />
+            <span role="status" className="mt-2 block text-detail text-muted">{toolStatus ?? "Writing reply…"}</span>
           )}
         </div>
         {remembered.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-faint">Remembered:</span>
+            <span className="text-xs text-faint">Used in this reply</span>
             {remembered.map((fact, i) => (
               <span
                 key={`${fact}-${i}`}
-                className="max-w-full truncate rounded-full bg-accent-soft px-2.5 py-1 text-xs text-accent"
+                className="max-w-full wrap-anywhere rounded-xl bg-accent-soft px-2.5 py-1 text-xs text-accent"
                 title={fact}
               >
                 {fact}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import "./globals.css";
 
@@ -11,7 +11,15 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: "Leo, your personal assistant",
   description:
-    "Leo is a personal assistant that chats, remembers what you tell it, and looks things up on the web. Runs on your machine, on Groq's free tier.",
+    "Leo is a personal assistant that chats, remembers what you tell it, and looks things up on the web. Leo runs on your device and uses Groq for replies.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+  ],
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("leo-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}}catch(e){}})();`;

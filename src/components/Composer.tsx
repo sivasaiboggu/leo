@@ -31,7 +31,10 @@ export default function Composer({ assistantName, sending, onSend }: ComposerPro
   };
 
   return (
-    <div className="rounded-2xl border border-line-strong bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+    <form className="composer border border-line-strong bg-surface p-2 focus-within:border-accent" aria-label="Compose a message" onSubmit={(event) => {
+      event.preventDefault();
+      submit();
+    }}>
       <textarea
         ref={textareaRef}
         value={value}
@@ -41,28 +44,27 @@ export default function Composer({ assistantName, sending, onSend }: ComposerPro
           resize();
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             submit();
           }
         }}
         placeholder={`Message ${assistantName}…`}
         aria-label="Message"
-        className="max-h-[200px] w-full resize-none bg-transparent px-4 pb-2 pt-3.5 text-[15px] leading-7 outline-none placeholder:text-faint"
+        className="block max-h-[200px] w-full resize-none rounded-xl bg-transparent px-3 py-2 text-reading leading-relaxed placeholder:text-faint"
       />
-      <div className="flex items-center justify-between px-3 pb-2.5 pt-1">
-        <p className="hidden text-xs text-faint sm:block">Enter to send, Shift + Enter for a new line</p>
-        <span className="sm:hidden" />
+      <div className="flex items-center justify-end gap-3 pt-1">
+        <p className="mr-auto hidden pl-3 text-xs text-faint sm:block">Shift + Enter adds a new line</p>
         <button
-          type="button"
-          onClick={submit}
+          type="submit"
           disabled={!value.trim() || sending}
           aria-label="Send message"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+          className="action-primary flex min-w-11 gap-1.5 px-3.5 text-sm font-medium items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
         >
-          <ArrowUp size={17} strokeWidth={2.5} />
+          <ArrowUp size={16} />
+          Send
         </button>
       </div>
-    </div>
+    </form>
   );
 }
