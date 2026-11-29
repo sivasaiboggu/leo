@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Overlay from "./Overlay";
 import { X } from "lucide-react";
 import type { AssistantSettings, Tone } from "@/lib/types";
 
 const TONE_OPTIONS: { value: Tone; label: string; description: string }[] = [
-  { value: "warm", label: "Warm", description: "Warm and friendly, a little playful." },
-  { value: "balanced", label: "Balanced", description: "Friendly and direct. No jokes, no small talk, straight to the point." },
-  { value: "concise", label: "Concise", description: "Brief. One or two sentences when that is enough." },
+  { value: "warm", label: "Warm", description: "Friendly with room for humor." },
+  { value: "balanced", label: "Balanced", description: "Friendly and direct." },
+  { value: "concise", label: "Concise", description: "Brief when a short answer is enough." },
 ];
 
 interface SettingsModalProps {
@@ -23,7 +24,8 @@ export default function SettingsModal({ open, settings, onClose, onSave }: Setti
   // discards an unsaved draft.
   const [name, setName] = useState(settings.assistantName);
   const [tone, setTone] = useState<Tone>(settings.tone);
-  const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (!open) return null;
@@ -31,46 +33,44 @@ export default function SettingsModal({ open, settings, onClose, onSave }: Setti
   const save = async () => {
     const cleanName = name.trim();
     if (!cleanName) {
-      setError("Give your assistant a name.");
+      setNameError("Give your assistant a name.");
       return;
     }
     if (cleanName.length > 40) {
-      setError("Keep the name under 40 characters.");
+      setNameError("Keep the name to 40 characters or fewer.");
       return;
     }
     setBusy(true);
-    setError(null);
+    setNameError(null);
+    setSaveError(false);
     try {
       await onSave({ assistantName: cleanName, tone });
       onClose();
     } catch {
-      setError("Could not save settings. Try again.");
+      setSaveError(true);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Close settings"
-        onClick={onClose}
-        className="absolute inset-0 bg-ink/20"
-      />
-      <div className="animate-message-in relative w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl">
+    <Overlay className="settings-dialog" labelledBy="settings-title" onClose={onClose}>
+      <form className="p-5 sm:p-7" onSubmit={(event) => {
+        event.preventDefault();
+        if (!busy) void save();
+      }}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold leading-7">Settings</h2>
+            <h2 id="settings-title" className="text-lg font-semibold leading-7">Settings</h2>
             <p className="mt-0.5 text-[13px] leading-5 text-muted">
-              Saved on this device. The name and tone change from the next reply.
+              Changes apply from the next reply.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-raised hover:text-ink"
+            aria-label="Close settings"
+            className="icon-action"
           >
             <X size={18} />
           </button>
@@ -82,29 +82,34 @@ export default function SettingsModal({ open, settings, onClose, onSave }: Setti
         <input
           id="assistant-name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            setNameError(null);
+          }}
           maxLength={40}
+          aria-invalid={nameError !== null}
+          aria-describedby={nameError ? "settings-name-error" : undefined}
           className="mt-1.5 w-full rounded-xl border border-line-strong bg-paper px-3 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
 
-        <p className="mt-5 text-sm font-medium leading-6">Tone</p>
-        <div className="mt-1.5 space-y-2">
+        {nameError && <p id="settings-name-error" role="alert" className="mt-2 text-detail text-error">{nameError}</p>}
+
+        <fieldset className="mt-5 space-y-2">
+          <legend className="mb-1.5 text-sm font-medium">Tone</legend>
           {TONE_OPTIONS.map((option) => (
-            <button
+            <label
               key={option.value}
-              type="button"
-              onClick={() => setTone(option.value)}
-              aria-pressed={tone === option.value}
-              className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                tone === option.value
-                  ? "border-accent bg-accent-soft"
-                  : "border-line hover:border-line-strong"
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+                tone === option.value ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong"
               }`}
             >
-              <span
-                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                  tone === option.value ? "bg-accent" : "bg-line-strong"
-                }`}
+              <input
+                type="radio"
+                name="tone"
+                value={option.value}
+                checked={tone === option.value}
+                onChange={() => setTone(option.value)}
+                className="size-4 shrink-0 accent-accent"
               />
               <span>
                 <span className="block text-sm font-medium leading-5">{option.label}</span>
@@ -112,11 +117,11 @@ export default function SettingsModal({ open, settings, onClose, onSave }: Setti
                   {option.description}
                 </span>
               </span>
-            </button>
+            </label>
           ))}
-        </div>
+        </fieldset>
 
-        {error && <p className="mt-3 text-[13px] text-red-700 dark:text-red-300">{error}</p>}
+        {saveError && <p role="alert" className="mt-3 text-detail text-error">Couldn’t save settings. Try again.</p>}
 
         <div className="mt-6 flex justify-end gap-2">
           <button
@@ -127,15 +132,14 @@ export default function SettingsModal({ open, settings, onClose, onSave }: Setti
             Cancel
           </button>
           <button
-            type="button"
-            onClick={save}
+            type="submit"
             disabled={busy}
             className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
           >
-            Save settings
+            {busy ? "Saving…" : "Save settings"}
           </button>
         </div>
-      </div>
-    </div>
+      </form>
+    </Overlay>
   );
 }
