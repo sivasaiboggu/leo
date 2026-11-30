@@ -9,7 +9,7 @@ It is a small app I built for myself, modelled on the way I like an assistant to
 - Chat, with replies that stream in as they are written. Stop a reply partway through with the stop button, and copy any reply with one click.
 - Memory: teach it facts about yourself ("I am from Gooty", "I study CS at IIIT Kottayam") and it recalls them in later chats when they fit the question. You can see every saved fact and delete any of them.
 - Tools: it searches the web through DuckDuckGo when a question needs current information, and it knows today's date and time.
-- Model choice: Groq gpt-oss-20b by default, or gpt-oss-120b for harder questions. Pick it in the header or in Settings; 120b is slower and uses up the free tier faster.
+- Model choice: Groq gpt-oss-20b by default, or gpt-oss-120b for harder questions. Pick it in the message composer or in Settings. 120b takes longer and uses more of the free tier.
 - File attachments: attach text files or a PDF to a question and Leo reads them before answering. Files are read on your machine and sent to Groq only as part of the question.
 - Voice input: dictate a question with the microphone button, using your browser's own speech recognition.
 - Search and rename: search chats by title or by what was said in them (Ctrl+K or Cmd+K), and rename any chat. Ctrl+Shift+O (Cmd+Shift+O on a Mac) starts a new chat.

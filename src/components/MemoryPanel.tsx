@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Overlay from "./Overlay";
-import { Brain, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { Memory } from "@/lib/types";
 
 interface MemoryPanelProps {
@@ -42,14 +42,13 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between px-6 pb-2 pt-6">
           <div>
-            <h2 id="memory-title" className="flex items-center gap-2 text-lg font-bold leading-6">
-              <Brain aria-hidden="true" size={17} className="text-accent" />
+            <h2 id="memory-title" className="text-2xl font-semibold">
               Memory
             </h2>
             <p className="mt-1 text-[13px] leading-5 text-muted">
               Leo uses saved facts when they help answer your question.
             </p>
-            <p className="mt-1.5 font-mono text-[11px] leading-4 text-faint tabular-nums">
+            <p className="mt-1.5 text-xs leading-4 text-faint tabular-nums">
               {new Intl.NumberFormat("en").format(memories.length)} {memories.length === 1 ? "fact" : "facts"} saved
             </p>
           </div>
@@ -67,8 +66,8 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
           event.preventDefault();
           void submit();
         }}>
-          <label htmlFor="memory-fact" className="mb-2 block font-mono text-xs leading-5 text-muted">Fact to remember</label>
-          <div className="flex gap-2">
+          <label htmlFor="memory-fact" className="mb-2 block text-xs leading-5 text-muted">Fact to remember</label>
+          <div className="flex flex-wrap gap-2">
             <input
               value={draft}
               onChange={(event) => {
@@ -76,18 +75,18 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
                 setError(null);
               }}
               id="memory-fact"
-              placeholder="I’m learning Spanish…"
+              placeholder="I like hiking"
               aria-describedby={error ? "memory-error" : undefined}
               aria-invalid={error !== null}
               maxLength={500}
               name="memory-fact"
               autoComplete="off"
-              className="min-w-0 flex-1 rounded-full border border-line-strong bg-paper px-4 py-3 text-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="min-w-32 flex-1 rounded-(--radius-control) border border-line-strong bg-paper px-4 py-3 text-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
             />
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="action-primary flex items-center gap-1.5 rounded-full bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-40"
+              className="action-primary flex items-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-40"
             >
               <Plus aria-hidden="true" size={15} strokeWidth={2.5} />
               {busy ? "Saving…" : "Save fact"}

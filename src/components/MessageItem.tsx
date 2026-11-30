@@ -28,7 +28,7 @@ function CodeBlock({ children }: { children?: React.ReactNode }) {
   };
 
   return (
-    <div className="my-4 overflow-hidden rounded-xl border border-line bg-raised">
+    <div className="my-4 overflow-hidden rounded-(--radius-control) border border-line bg-raised">
       <div className="flex items-center justify-between gap-3 px-3 pt-1">
         <span role="status" className="text-xs text-ink">
           {copyStatus === "copied" ? "Code copied" : copyStatus === "failed" ? "Select and copy the code manually." : ""}
@@ -36,7 +36,7 @@ function CodeBlock({ children }: { children?: React.ReactNode }) {
         <button
           type="button"
           onClick={copy}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-ink hover:bg-surface"
+          className="flex shrink-0 items-center gap-1.5 rounded-(--radius-small) px-2 text-xs text-ink hover:bg-surface"
         >
           {copyStatus === "copied" ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
           Copy code
@@ -104,31 +104,30 @@ interface MessageItemProps {
 }
 
 export default function MessageItem({ message, assistantName, memoryById, streaming, toolStatus }: MessageItemProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const copyReply = async () => {
     if (!message.content) return;
     try {
       await navigator.clipboard.writeText(message.content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      setCopyStatus("copied");
     } catch {
-      // Clipboard is unavailable; the reply is still readable in place.
+      setCopyStatus("failed");
     }
   };
 
   if (message.role === "user") {
     return (
       <div className="flex flex-col items-end">
-        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-(--radius-panel) bg-accent-soft px-5 py-3.5 text-reading leading-[1.6]">
+        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-(--radius-panel) bg-raised px-4 py-3 sm:px-5 text-reading leading-[1.6]">
           {message.attachments && message.attachments.length > 0 && (
-            <p className="mb-1.5 font-mono text-[11px] leading-4 text-muted">
+            <p className="mb-1.5 text-xs leading-4 text-muted">
               Attached: {message.attachments.join(", ")}
             </p>
           )}
           {message.content}
         </div>
-        <time dateTime={new Date(message.createdAt).toISOString()} className="mt-1.5 pr-1 font-mono text-[11px] leading-4 text-faint tabular-nums">
+        <time dateTime={new Date(message.createdAt).toISOString()} className="mt-1.5 pr-1 text-xs leading-4 text-faint tabular-nums">
           {formatTime(message.createdAt)}
         </time>
       </div>
@@ -140,14 +139,14 @@ export default function MessageItem({ message, assistantName, memoryById, stream
     .filter((fact): fact is string => typeof fact === "string");
 
   return (
-    <div className="flex gap-4">
-      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent">
+    <div className="reply-layout">
+      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-(--radius-small) bg-accent-soft text-[13px] font-semibold text-accent">
         {assistantName.charAt(0).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="mb-1 flex items-baseline gap-2">
-          <span className="text-[13px] font-medium leading-5 text-muted">{assistantName}</span>
-          <time dateTime={new Date(message.createdAt).toISOString()} className="font-mono text-[11px] leading-4 text-faint tabular-nums">
+        <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="wrap-anywhere text-detail font-semibold leading-5 text-ink">{assistantName}</span>
+          <time dateTime={new Date(message.createdAt).toISOString()} className="text-xs leading-4 text-faint tabular-nums">
             {formatTime(message.createdAt)}
           </time>
         </p>
@@ -158,7 +157,6 @@ export default function MessageItem({ message, assistantName, memoryById, stream
             </ReactMarkdown>
           ) : (
             <span role={streaming ? "status" : undefined} className="inline-flex items-center gap-2 text-muted">
-              <span className="h-2 w-2 rounded-full bg-accent" />
               {streaming ? toolStatus ?? "Thinking…" : "No reply."}
             </span>
           )}
@@ -168,11 +166,11 @@ export default function MessageItem({ message, assistantName, memoryById, stream
         </div>
         {remembered.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[11px] text-faint">Used in this reply</span>
+            <span className="text-xs text-faint">Used in this reply</span>
             {remembered.map((fact, i) => (
               <span
                 key={`${fact}-${i}`}
-                className="max-w-full wrap-anywhere rounded-xl bg-accent-soft px-2.5 py-1 text-xs text-accent"
+                className="max-w-full wrap-anywhere rounded-(--radius-control) bg-accent-soft px-2.5 py-1 text-xs text-accent"
                 title={fact}
               >
                 {fact}
@@ -181,15 +179,19 @@ export default function MessageItem({ message, assistantName, memoryById, stream
           </div>
         )}
         {!streaming && message.content && (
-          <button
-            type="button"
-            onClick={copyReply}
-            aria-label="Copy reply"
-            className="mt-1.5 flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-faint transition-colors hover:bg-raised hover:text-ink"
-          >
-            {copied ? <Check aria-hidden="true" size={13} /> : <Copy aria-hidden="true" size={13} />}
-            {copied ? "Copied" : "Copy"}
-          </button>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2">
+            <button
+              type="button"
+              onClick={copyReply}
+              className="flex items-center gap-1.5 rounded-(--radius-small) px-2 text-xs text-muted hover:bg-raised hover:text-ink"
+            >
+              {copyStatus === "copied" ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
+              Copy reply
+            </button>
+            <span role="status" className="text-xs text-muted">
+              {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Select the reply and copy it manually." : ""}
+            </span>
+          </div>
         )}
       </div>
     </div>

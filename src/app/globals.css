@@ -1,6 +1,3 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Sora, deep green on warm paper (pinned by brief) · hero: none, workbench screen · nav: sidebar chats · footer: runs-on-Groq note · posture: restrained · redesign: polish · built: the project · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H3 E5 S4 R5 V4 · weakest: H, no hero on an app screen; the empty-state headline carries the first impression instead · redesign: X-post montage language, second pass, bigger display type, deeper pill composer bar, wider rhythm */
-/* Hallmark · waive 39b · guard is app UI at 32 to 40px with the hit-target expansion · rename/delete at 26px and chip remove at 32px on dense 256px sidebar rows; each row is itself 40px and keyboard-reachable */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -11,36 +8,28 @@
 
   color-scheme: light;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --color-scrim: oklch(0.17 0.005 90 / 45%);
-  --leo-color-error: oklch(0.42 0.12 28);
-  --shadow-panel: 0 16px 48px oklch(0.17 0.005 90 / 19%);
-  --shadow-composer: 0 24px 64px oklch(0.17 0.005 90 / 22%), 0 6px 20px oklch(0.17 0.005 90 / 10%), 0 1px 4px oklch(0.17 0.005 90 / 6%);
   --radius-small: 0.5rem;
   --radius-control: 0.75rem;
   --radius-panel: 1.25rem;
-  --radius-dialog: 2.25rem;
-  /* Corner scale, stated once: pills for buttons, chips, the composer
-     bar and segmented controls, 8px small controls, 12px inputs, 20px
-     panels and bubbles, 36px dialog. No other radius appears anywhere
-     in the app. */
-  --leo-text-heading: clamp(2rem, 5vw, 3.25rem);
-  --leo-text-display: clamp(3.5rem, 10vw, 6rem);
+  --leo-text-display: clamp(2.5rem, 5vw, 4.125rem);
   --leo-text-reading: 1rem;
   --leo-text-detail: 0.8125rem;
-  --leo-color-paper: #f8f7f3;
-  --leo-color-surface: oklch(1 0 0);
-  --leo-color-raised: oklch(0.965 0.006 95);
-  --leo-color-ink: oklch(0.23 0.008 90);
-  --leo-color-muted: oklch(0.53 0.01 90);
-  --leo-color-faint: oklch(0.51 0.008 90);
-  --leo-color-line: oklch(0.91 0.006 95);
-  --leo-color-line-strong: oklch(0.84 0.008 95);
 
-  /* One accent: deep green. Used for the send button, active states, links. */
-  --leo-color-accent: oklch(0.38 0.075 155);
-  --leo-color-accent-strong: oklch(0.32 0.075 155);
-  --leo-color-accent-soft: oklch(0.94 0.02 155);
-  --leo-color-on-accent: oklch(0.99 0 0);
+  --leo-color-paper: #f7f8f8;
+  --leo-color-surface: #ffffff;
+  --leo-color-raised: #eef0f1;
+  --leo-color-ink: #202528;
+  --leo-color-muted: #555f64;
+  --leo-color-accent: #1f604b;
+  --leo-color-faint: var(--leo-color-muted);
+  --leo-color-line: color-mix(in srgb, var(--leo-color-ink) 12%, var(--leo-color-surface));
+  --leo-color-line-strong: color-mix(in srgb, var(--leo-color-ink) 28%, var(--leo-color-surface));
+  --leo-color-accent-strong: color-mix(in srgb, var(--leo-color-accent) 88%, var(--leo-color-ink));
+  --leo-color-accent-soft: color-mix(in srgb, var(--leo-color-accent) 10%, var(--leo-color-surface));
+  --leo-color-on-accent: var(--leo-color-surface);
+  --leo-color-error: var(--leo-color-ink);
+  --color-scrim: color-mix(in srgb, var(--leo-color-ink) 40%, transparent);
+  --shadow-panel: 0 20px 64px color-mix(in srgb, var(--leo-color-ink) 18%, transparent);
 }
 
 @theme inline {
@@ -59,27 +48,22 @@
   --color-accent-soft: var(--leo-color-accent-soft);
   --color-on-accent: var(--leo-color-on-accent);
   --color-error: var(--leo-color-error);
-  --text-heading: var(--leo-text-heading);
   --text-display: var(--leo-text-display);
   --text-reading: var(--leo-text-reading);
   --text-detail: var(--leo-text-detail);
 }
 
-.dark {
+:root.dark {
   color-scheme: dark;
-  --leo-color-error: oklch(0.79 0.08 28);
-  --leo-color-paper: #111110;
-  --leo-color-surface: oklch(0.21 0.005 90);
-  --leo-color-raised: oklch(0.24 0.005 90);
-  --leo-color-ink: oklch(0.93 0.005 95);
-  --leo-color-muted: oklch(0.68 0.01 90);
-  --leo-color-faint: oklch(0.69 0.008 90);
-  --leo-color-line: oklch(0.28 0.005 90);
-  --leo-color-line-strong: oklch(0.36 0.005 90);
-  --leo-color-accent: oklch(0.74 0.075 155);
-  --leo-color-accent-strong: oklch(0.8 0.07 155);
-  --leo-color-accent-soft: oklch(0.26 0.03 155);
-  --leo-color-on-accent: oklch(0.16 0.02 155);
+  --leo-color-paper: #1b2023;
+  --leo-color-surface: #22282c;
+  --leo-color-raised: #292f33;
+  --leo-color-ink: #eef1f2;
+  --leo-color-muted: #aeb8bd;
+  --leo-color-accent: #92d2b7;
+  --leo-color-on-accent: var(--leo-color-paper);
+  --color-scrim: color-mix(in srgb, var(--leo-color-paper) 75%, transparent);
+  --shadow-panel: 0 20px 64px color-mix(in srgb, var(--leo-color-paper) 50%, transparent);
 }
 
 @layer base {
@@ -127,7 +111,7 @@ button, input, textarea, select, summary, [tabindex] {
   outline-offset: 2px;
 }
 
-button, .icon-action, input:not([type="radio"]), textarea {
+button, .icon-action, input:not([type="radio"]), textarea, select {
   min-block-size: 40px;
 }
 
@@ -149,7 +133,7 @@ button, .icon-action, input:not([type="radio"]), textarea {
   color: var(--leo-color-ink);
 }
 
-button:not(:disabled):active { transform: scale(0.97); }
+button:not(:disabled):active { transform: scale(0.96); }
 button svg, .icon-action svg { stroke-width: 1.5; }
 .action-primary svg { stroke-width: 2; }
 
@@ -180,7 +164,7 @@ dialog::backdrop { background-color: var(--color-scrim); }
   margin: auto;
   width: min(30rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-panel);
 }
 
 .memory-dialog, .sidebar-dialog {
@@ -200,8 +184,7 @@ dialog::backdrop { background-color: var(--color-scrim); }
 }
 
 .composer {
-  border-radius: 999px;
-  box-shadow: var(--shadow-composer);
+  border-radius: var(--radius-panel);
 }
 
 .message-markdown {
@@ -214,12 +197,12 @@ dialog::backdrop { background-color: var(--color-scrim); }
 .message-markdown img { max-inline-size: 100%; block-size: auto; }
 
 @media (max-width: 1023px), (pointer: coarse) {
-  button, .icon-action, input:not([type="radio"]), textarea {
+  button, .icon-action, input:not([type="radio"]), textarea, select {
     min-block-size: 44px;
   }
 
   .icon-action { min-inline-size: 44px; }
-  input:not([type="radio"]), textarea { font-size: var(--leo-text-reading); }
+  input:not([type="radio"]), textarea, select { font-size: var(--leo-text-reading); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -258,3 +241,159 @@ label:has(:focus-visible) {
 }
 
 button:not(:disabled):active:focus-visible { transform: none; }
+
+.leo-shell {
+  display: flex;
+  max-inline-size: 96rem;
+  margin-inline: auto;
+  block-size: 100dvh;
+  overflow: clip;
+  background: var(--leo-color-surface);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 4.25rem;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  border-block-end: 1px solid var(--leo-color-line);
+}
+
+.chat-measure {
+  inline-size: min(100% - 2.5rem, 44rem);
+  margin-inline: auto;
+}
+
+.chat-welcome {
+  display: flex;
+  min-block-size: 100%;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2rem;
+}
+
+.welcome-prompts {
+  display: grid;
+  gap: 0.25rem;
+  inline-size: min(100%, 26rem);
+  margin-block-start: 2rem;
+}
+
+.welcome-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--leo-color-muted);
+  font-size: var(--leo-text-detail);
+}
+
+.welcome-prompt:hover {
+  background: var(--leo-color-raised);
+  color: var(--leo-color-ink);
+}
+
+.welcome-prompt svg {
+  flex: none;
+  color: var(--leo-color-accent);
+}
+
+.composer-dock {
+  padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.model-field {
+  position: relative;
+  border-radius: var(--radius-control);
+  color: var(--leo-color-muted);
+}
+
+.model-field:hover { background: var(--leo-color-raised); }
+
+.model-field select {
+  padding-inline: 0.75rem 1.75rem;
+  appearance: none;
+  border-radius: inherit;
+  cursor: pointer;
+  font-size: var(--leo-text-detail);
+}
+
+.model-field svg {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.chat-history [aria-current="true"] {
+  background: var(--leo-color-accent-soft);
+}
+
+.chat-history [aria-current="true"] > span { font-weight: 600; }
+
+.history-actions button {
+  min-inline-size: 40px;
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .history-actions { opacity: 1; }
+  .history-actions button { min-inline-size: 44px; }
+}
+
+@media (max-width: 639px) {
+  .chat-measure { inline-size: calc(100% - 2rem); }
+  .chat-header { min-block-size: 3.75rem; padding-inline: 0.5rem; }
+  .welcome-prompts { margin-block-start: 1.5rem; }
+}
+
+@media (max-width: 359px) {
+  .composer .action-primary { padding-inline: 0.75rem; }
+}
+
+.reply-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+@media (max-width: 639px) {
+  .reply-layout { gap: 0.625rem; }
+}
+
+.preference-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.preference-option {
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--leo-color-line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--leo-text-detail);
+  cursor: pointer;
+}
+
+.preference-option:hover { background: var(--leo-color-raised); }
+
+.preference-option:has(:checked) {
+  border-color: var(--leo-color-accent);
+  background: var(--leo-color-accent-soft);
+  color: var(--leo-color-accent);
+  font-weight: 600;
+}
+
+.preference-option:has(:focus-visible) {
+  outline: 2px solid var(--leo-color-accent);
+  outline-offset: 2px;
+}

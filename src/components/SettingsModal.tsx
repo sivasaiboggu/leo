@@ -13,7 +13,7 @@ const TONE_OPTIONS: { value: Tone; label: string; description: string }[] = [
 ];
 
 const MODEL_OPTIONS: { value: ModelId; label: string; description: string }[] = [
-  { value: "openai/gpt-oss-20b", label: "20b (default)", description: "Faster, and the free tier lasts longer." },
+  { value: "openai/gpt-oss-20b", label: "20b", description: "Faster, and the free tier lasts longer." },
   {
     value: "openai/gpt-oss-120b",
     label: "120b",
@@ -22,8 +22,8 @@ const MODEL_OPTIONS: { value: ModelId; label: string; description: string }[] = 
 ];
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; description: string }[] = [
-  { value: "light", label: "Light", description: "Light paper, always." },
-  { value: "dark", label: "Dark", description: "Dark paper, always." },
+  { value: "light", label: "Light", description: "Always use the light theme." },
+  { value: "dark", label: "Dark", description: "Always use the dark theme." },
   { value: "system", label: "System", description: "Follows this device." },
 ];
 
@@ -37,29 +37,24 @@ interface SegmentedProps<T extends string> {
 function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
   const selected = options.find((option) => option.value === value);
   return (
-    <div className="mt-6">
-      <p className="font-mono text-xs leading-5 text-muted">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={label}>
+    <fieldset className="mt-6 min-w-0">
+      <legend className="text-detail font-semibold">{label}</legend>
+      <div className="preference-options mt-2">
         {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => onChange(option.value)}
-            aria-pressed={value === option.value}
-            className={`rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              value === option.value
-                ? "bg-accent text-on-accent"
-                : "border border-line-strong text-ink hover:border-accent hover:text-accent"
-            }`}
-          >
+          <label key={option.value} className="preference-option">
+            <input
+              type="radio"
+              className="sr-only"
+              name={label.toLowerCase()}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+            />
             {option.label}
-          </button>
+          </label>
         ))}
       </div>
-      {selected && (
-        <p className="mt-2 text-[13px] leading-5 text-muted">{selected.description}</p>
-      )}
-    </div>
+      {selected && <p className="mt-2 text-detail leading-5 text-muted">{selected.description}</p>}
+    </fieldset>
   );
 }
 
@@ -113,13 +108,13 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
 
   return (
     <Overlay className="settings-dialog" labelledBy="settings-title" onClose={onClose}>
-      <form className="p-7" onSubmit={(event) => {
+      <form className="p-5 sm:p-7" onSubmit={(event) => {
         event.preventDefault();
         if (!busy) void save();
       }}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="settings-title" className="text-xl font-bold leading-7">Settings</h2>
+            <h2 id="settings-title" className="text-2xl font-semibold">Settings</h2>
             <p className="mt-0.5 text-[13px] leading-5 text-muted">
               Changes apply from the next reply.
             </p>
@@ -134,7 +129,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           </button>
         </div>
 
-        <label htmlFor="assistant-name" className="mt-6 block font-mono text-xs leading-5 text-muted">
+        <label htmlFor="assistant-name" className="mt-6 block text-detail font-semibold leading-5 text-muted">
           Assistant name
         </label>
         <input
@@ -150,7 +145,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           aria-describedby={nameError ? "settings-name-error" : undefined}
           name="assistant-name"
           autoComplete="off"
-          className="mt-1.5 w-full rounded-full border border-line-strong bg-paper px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="mt-1.5 w-full rounded-(--radius-control) border border-line-strong bg-paper px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
 
         {nameError && <p id="settings-name-error" role="alert" className="mt-2 text-detail text-error">{nameError}</p>}
@@ -161,7 +156,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
 
         <Segmented label="Theme" value={themePref} options={THEME_OPTIONS} onChange={onThemeChange} />
         <p className="mt-1.5 text-[13px] leading-5 text-muted">
-          Applies right away, saved on this device.
+          Theme changes apply right away.
         </p>
 
         {saveError && <p role="alert" className="mt-3 text-detail text-error">Couldn’t save settings. Try again.</p>}
@@ -170,14 +165,14 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-raised"
+            className="rounded-(--radius-control) px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-raised"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
+            className="rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
           >
             {busy ? "Saving…" : "Save settings"}
           </button>
