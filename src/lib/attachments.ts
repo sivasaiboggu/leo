@@ -64,13 +64,17 @@ export async function extractPdfText(data: ArrayBuffer): Promise<string> {
     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
   }
   const loadingTask = pdfjs.getDocument({ data: new Uint8Array(data) });
-  const doc = await loadingTask.promise;
-  const pages: string[] = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i);
-    const content = await page.getTextContent();
-    pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join(" "));
+  try {
+    const doc = await loadingTask.promise;
+    let text = "";
+    for (let i = 1; i <= doc.numPages && text.length < MAX_ATTACHMENT_CHARS; i++) {
+      const page = await doc.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items.map((item) => ("str" in item ? item.str : "")).join(" ").trim();
+      if (pageText) text = (text ? `${text}\n${pageText}` : pageText).slice(0, MAX_ATTACHMENT_CHARS);
+    }
+    return text;
+  } finally {
+    await loadingTask.destroy();
   }
-  await loadingTask.destroy();
-  return joinPdfPages(pages).slice(0, MAX_ATTACHMENT_CHARS);
 }

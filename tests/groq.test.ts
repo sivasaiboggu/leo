@@ -197,3 +197,14 @@ test("streamGroqChat skips a malformed SSE event and keeps reading", async () =>
     globalThis.fetch = originalFetch;
   }
 });
+
+test("tool calls follow stream index even when ids and arrival order differ", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => sseResponse([sseData({
+    choices: [{ delta: { tool_calls: [
+      { index: 1, id: "alpha", function: { name: "search_web", arguments: "{}" } },
+      { index: 0, id: "zulu", function: { name: "get_current_datetime", arguments: "{}" } },
+    ] } }],
+  })]));
+  const result = await streamGroqChat({ apiKey: "test-key", messages: [] });
+  assert.deepEqual(result.toolCalls.map((call) => call.id), ["zulu", "alpha"]);
+});

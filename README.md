@@ -54,8 +54,8 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 - SQLite through Node's built-in `node:sqlite`. No extra database to install.
 - Chat runs through Groq, server side only, streamed with a tool loop: the model can call `search_web` or `get_current_datetime`, Leo runs the tool, and the model answers with the result in hand. The model is `openai/gpt-oss-20b` by default; `openai/gpt-oss-120b` is a setting, and both are validated server side.
 - Memory recall is a small deterministic scorer: shared words plus a short concept map for questions like "where am I from?" No embeddings, no extra service.
-- Attached PDFs are read with pdfjs-dist's legacy build and its worker, which Leo serves itself from public/pdf.worker.mjs (copied from the installed package on install), so nothing is fetched from a CDN. Attached text is capped at 20,000 characters per file and 60,000 per message.
-- Tests: `npm test` runs 41 unit tests covering memory recall, prompt assembly and tone, tool parsing, Groq streaming, the database, model and theme validation, conversation search and rename, and attachment caps and PDF reading. `npm run build` must pass.
+- Attached PDFs are read with pdfjs-dist's legacy build and its worker, which Leo serves itself from public/pdf.worker.mjs (copied from the installed package on install), so nothing is fetched from a CDN. Leo keeps extracted attachment text in the local chat database and includes it in Markdown exports. Each file contributes up to 20,000 characters. Each request to Groq includes up to 60,000 attachment characters, using current files first and then the most recent files from the same chat.
+- Tests: `npm test` covers the chat and settings API routes as well as memory recall, prompt assembly and tone, tool parsing, Groq streaming, the database, model and theme validation, conversation search and rename, and attachment caps and PDF reading. `npm run build` must pass.
 
 ## Decisions, in short
 
@@ -70,7 +70,7 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 ## Launch checklist
 
 - `.env` has a real `GROQ_API_KEY`
-- `npm test` green (41 tests)
+- `npm test` passes
 - `npm run build` passes
 - `npm run dev`, and one real chat round trip works
 - Teach it one fact, start a new chat, ask about it, check it recalls
@@ -84,4 +84,3 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 - Reminders and a daily brief.
 - Share a chat as a link.
 - A lock for shared machines.
-- Tests for the API routes themselves, not only the library code.

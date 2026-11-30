@@ -59,3 +59,8 @@ test("getCurrentDateTime states the date and time in plain words", () => {
   const text = getCurrentDateTime(new Date("2026-11-29T14:00:00+05:30"));
   assert.match(text, /^Today is \w+, 29 November 2026\. The time is \d{2}:\d{2}/);
 });
+
+test("a missing snippet does not shift the snippets of later results", () => {
+  const html = SAMPLE_HTML.replace(/<a class="result__snippet"[^>]*>Groq runs open models fast\.<\/a>/, "");
+  assert.deepEqual(parseDuckDuckGoHtml(html).map((result) => result.snippet), ["", "The latest in AI."]);
+});

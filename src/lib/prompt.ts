@@ -22,6 +22,14 @@ const TONE_LINES: Record<Tone, string> = {
   ].join("\n"),
 };
 
+export function isValidTone(tone: unknown): tone is Tone {
+  return typeof tone === "string" && Object.hasOwn(TONE_LINES, tone);
+}
+
+export function resolveTone(tone: unknown): Tone {
+  return isValidTone(tone) ? tone : "warm";
+}
+
 export interface PromptInput {
   assistantName: string;
   tone: Tone;
@@ -78,7 +86,7 @@ export function buildSystemPrompt(input: PromptInput): string {
     "  first and come back with the answer.",
     "- Never be preachy. Never lecture the user.",
     "",
-    TONE_LINES[input.tone],
+    TONE_LINES[resolveTone(input.tone)],
     "",
     `Today is ${dateLine}. The time is ${timeLine}.`,
     "",

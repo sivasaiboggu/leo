@@ -12,16 +12,7 @@ import { DEFAULT_MODEL, isValidThemePreference, modelLabel, resolveThemePreferen
 import type { ThemePreference } from "@/lib/models";
 import type { AttachmentInput } from "@/lib/attachments";
 import type { AssistantSettings, Conversation, Memory, Message } from "@/lib/types";
-
-interface ChatEvent {
-  type: string;
-  text?: string;
-  name?: string;
-  conversationId?: string;
-  messageId?: string;
-  usedMemories?: string[];
-  message?: string;
-}
+import { isRateLimit, stoppedReply, type ChatEvent } from "@/lib/chat-events";
 
 function getStoredThemePref(): ThemePreference {
   if (typeof window === "undefined") return "system";
@@ -81,7 +72,7 @@ export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [historyState, setHistoryState] = useState<"loading" | "ready" | "error">("loading");
   const [chatState, setChatState] = useState<"loading" | "ready" | "error">("ready");
-  const [rejectedMessage, setRejectedMessage] = useState<string | null>(null);
+  const [rejectedMessage, setRejectedMessage] = useState<{ text: string; attachments: AttachmentInput[] } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
@@ -205,10 +196,13 @@ export default function Home() {
   }, []);
 
   const newChat = useCallback(() => {
+    if (sendingRef.current) return;
     setChatUrl(null, "push");
     setActiveId(null);
     setMessages([]);
     setErrorBanner(null);
+    setKeyMissing(false);
+    setRejectedMessage(null);
     setSidebarOpen(false);
   }, []);
 
@@ -307,6 +301,19 @@ export default function Home() {
       setMessages((prev) => [...prev, userMessage, pending]);
 
       let displayedId = activeId;
+      let savedConversation = false;
+      const adoptConversation = (id?: string) => {
+        if (!id || new URLSearchParams(window.location.search).get("chat") !== displayedId) return;
+        if (!savedConversation) refreshHistory();
+        savedConversation = true;
+        if (id === displayedId) return;
+        displayedId = id;
+        setChatUrl(id, "replace");
+        setActiveId(id);
+        setMessages((prev) =>
+          prev.map((m) => m.id === userTempId || m.id === "pending" ? { ...m, conversationId: id } : m),
+        );
+      };
       const controller = new AbortController();
       abortRef.current = controller;
       try {
@@ -327,9 +334,9 @@ export default function Home() {
             // Keep the generic message.
           }
           setErrorBanner(detail);
-          if (res.status === 429) {
+          if (isRateLimit(res.status)) {
             setErrorBanner("Leo is receiving too many requests. Wait a moment and try again.");
-            setRejectedMessage(clean);
+            setRejectedMessage({ text: clean, attachments });
           }
           setMessages((prev) => prev.filter((m) => m.id !== userTempId && m.id !== "pending"));
           return;
@@ -338,7 +345,6 @@ export default function Home() {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
-        let doneConversationId: string | null = null;
         let finished = false;
         while (true) {
           const { done, value } = await reader.read();
@@ -358,6 +364,7 @@ export default function Home() {
             } catch {
               continue;
             }
+            adoptConversation(parsed.conversationId);
             if (parsed.type === "token" && parsed.text) {
               const token = parsed.text;
               setMessages((prev) =>
@@ -365,61 +372,50 @@ export default function Home() {
               );
             } else if (parsed.type === "tool" && parsed.name) {
               setToolStatus(TOOL_LABELS[parsed.name] ?? "Working…");
-            } else if (parsed.type === "done") {
+            } else if (parsed.type === "done" || parsed.type === "error") {
               finished = true;
-              doneConversationId = parsed.conversationId ?? null;
-              const finalId = parsed.messageId ?? `assistant-${Date.now()}`;
+              const finalId = parsed.messageId;
+              const partial = parsed.type === "error";
               const used = parsed.usedMemories ?? [];
               setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === "pending"
-                    ? { ...m, id: finalId, usedMemories: used, conversationId: doneConversationId ?? m.conversationId }
-                    : m,
-                ),
+                prev.flatMap((m) => {
+                  if (m.id !== "pending") return [m];
+                  if (!finalId) return [];
+                  return [{ ...m, id: finalId, usedMemories: used, content: partial ? stoppedReply(m.content) : m.content }];
+                }),
               );
               setToolStatus(null);
-            } else if (parsed.type === "error") {
-              finished = true;
+              if (!partial) continue;
               if (parsed.message?.startsWith("The Groq API key")) {
                 setKeyMissing(true);
               } else {
+                if (isRateLimit(parsed.status)) setRejectedMessage({ text: clean, attachments });
                 setErrorBanner(
-                  parsed.message?.startsWith("Groq's free tier")
+                  isRateLimit(parsed.status)
                     ? "Groq is busy. Wait a moment before sending another message."
                     : "Leo couldn’t finish the reply. You can send another message below.",
                 );
               }
-              setMessages((prev) => prev.filter((m) => m.id !== "pending"));
-              setToolStatus(null);
             }
           }
         }
         if (!finished) throw new Error("Reply ended early");
-        if (doneConversationId && new URLSearchParams(window.location.search).get("chat") === activeId) {
-          displayedId = doneConversationId;
-          setChatUrl(doneConversationId, "replace");
-          setActiveId(doneConversationId);
-          setMessages((prev) =>
-            prev.map((m) => (m.conversationId === "" ? { ...m, conversationId: doneConversationId as string } : m)),
-          );
-          refreshHistory();
-        }
       } catch {
-        // A stop leaves the question in place and drops the pending
-        // reply quietly; a real failure gets a banner.
-        if (controller.signal.aborted) {
-          setMessages((prev) => prev.filter((m) => m.id !== "pending"));
-          setToolStatus(null);
-        } else {
+        if (!controller.signal.aborted) {
           setErrorBanner("The connection dropped. Check your connection before sending another message.");
-          setMessages((prev) => prev.filter((m) => m.id !== "pending"));
-          setToolStatus(null);
         }
+        setMessages((prev) => prev.flatMap((m) => {
+          if (m.id !== "pending") return [m];
+          if (!m.content.trim()) return [];
+          return [{ ...m, id: `partial-${userTempId}`, content: stoppedReply(m.content) }];
+        }));
+        setToolStatus(null);
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
         sendingRef.current = false;
         setSending(false);
         const currentId = new URLSearchParams(window.location.search).get("chat");
+        if (savedConversation) refreshHistory();
         if (currentId !== displayedId) void selectConversation(currentId);
       }
     },
@@ -629,7 +625,7 @@ export default function Home() {
               {!keyMissing && rejectedMessage && (
                 <button type="button" className="font-medium text-accent" onClick={() => {
                   setErrorBanner(null);
-                  void sendMessage(rejectedMessage);
+                  void sendMessage(rejectedMessage.text, rejectedMessage.attachments);
                 }}>Retry message</button>
               )}
             </div>

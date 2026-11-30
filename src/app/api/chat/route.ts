@@ -7,15 +7,16 @@ import {
   getSetting,
   listMemories,
   listMessages,
+  listMessageAttachments,
   titleFromMessage,
 } from "@/lib/db";
-import { buildAttachmentBlock, sanitizeAttachments } from "@/lib/attachments";
+import { buildAttachmentBlock, MAX_TOTAL_ATTACHMENT_CHARS, sanitizeAttachments } from "@/lib/attachments";
 import { recallMemories } from "@/lib/memory";
 import { DEFAULT_MODEL, isValidModel } from "@/lib/models";
-import { buildSystemPrompt } from "@/lib/prompt";
+import { buildSystemPrompt, resolveTone } from "@/lib/prompt";
 import { GROQ_TOOLS, formatSearchResults, getCurrentDateTime, searchWeb } from "@/lib/tools";
 import { GroqError, streamGroqChat, type GroqMessage } from "@/lib/groq";
-import type { Tone } from "@/lib/types";
+import { stoppedReply } from "@/lib/chat-events";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Chat input must be a JSON object." }, { status: 400 });
   }
   const input = body as { message?: unknown; conversationId?: unknown; attachments?: unknown };
   const message = typeof input.message === "string" ? input.message.trim() : "";
@@ -84,7 +88,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const history = listMessages(db, conversationId).slice(-20);
   const assistantName = getSetting(db, "assistant_name", "Leo");
-  const tone = getSetting(db, "tone", "warm") as Tone;
+  const tone = resolveTone(getSetting(db, "tone", "warm"));
   const modelSetting = getSetting(db, "model", DEFAULT_MODEL);
   const model = isValidModel(modelSetting) ? modelSetting : DEFAULT_MODEL;
   const recalled = recallMemories(listMemories(db), message, 5);
@@ -96,9 +100,22 @@ export async function POST(req: NextRequest): Promise<Response> {
     now: new Date(),
   });
 
-  addMessage(db, conversationId, "user", message, [], attachments.map((a) => a.name));
+  const previousAttachments = listMessageAttachments(db, conversationId, true);
+  addMessage(db, conversationId, "user", message, [], attachments.map((a) => a.name), attachments);
 
-  const attachmentBlock = buildAttachmentBlock(attachments);
+  let remainingChars = MAX_TOTAL_ATTACHMENT_CHARS - attachments.reduce((sum, file) => sum + file.text.length, 0);
+  const earlierFiles = [];
+  for (const files of previousAttachments.values()) {
+    if (remainingChars === 0) break;
+    for (const file of files) {
+      if (remainingChars === 0) break;
+      const text = file.text.slice(0, remainingChars);
+      earlierFiles.push({ name: file.name, text });
+      remainingChars -= text.length;
+    }
+  }
+
+  const attachmentBlock = buildAttachmentBlock([...attachments, ...earlierFiles]);
   const modelMessage = attachmentBlock ? `${message}\n\n${attachmentBlock}` : message;
 
   const groqMessages: GroqMessage[] = [
@@ -107,11 +124,25 @@ export async function POST(req: NextRequest): Promise<Response> {
     { role: "user", content: modelMessage },
   ];
 
-  const stream = new ReadableStream<string>({
+  const encoder = new TextEncoder();
+  const cancellation = new AbortController();
+  const signal = AbortSignal.any([req.signal, cancellation.signal]);
+  const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (data: unknown) => controller.enqueue(sse(data));
+      const send = (data: unknown) => {
+        if (!signal.aborted) controller.enqueue(encoder.encode(sse(data)));
+      };
+      let fullReply = "";
+      const onToken = (text: string) => {
+        if (signal.aborted) return;
+        send({ type: "token", text });
+        fullReply += text;
+      };
+      const saveReply = (content: string) =>
+        addMessage(getDb(), conversationId, "assistant", content, usedMemoryIds);
       try {
-        let fullReply = "";
+        send({ type: "conversation", conversationId });
+        signal.throwIfAborted();
         const first = await streamGroqChat({
           apiKey,
           model,
@@ -119,10 +150,10 @@ export async function POST(req: NextRequest): Promise<Response> {
           tools: GROQ_TOOLS,
           toolChoice: "auto",
           temperature: 0.7,
-          onToken: (text) => send({ type: "token", text }),
-          signal: req.signal,
+          onToken,
+          signal,
         });
-        fullReply += first.content;
+        signal.throwIfAborted();
 
         if (first.toolCalls.length > 0) {
           // Run the tools, then answer with a second call that has no
@@ -133,6 +164,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           // the second call just writes the answer.
           const findings: string[] = [];
           for (const call of first.toolCalls) {
+            signal.throwIfAborted();
             send({ type: "tool", name: call.name });
             let toolResult: string;
             if (call.name === "search_web") {
@@ -141,7 +173,7 @@ export async function POST(req: NextRequest): Promise<Response> {
                 typeof call.arguments.count === "number" ? call.arguments.count : 5;
               try {
                 toolResult = query
-                  ? formatSearchResults(await searchWeb(query, count))
+                  ? formatSearchResults(await searchWeb(query, count, signal))
                   : "No search query was given.";
               } catch {
                 toolResult = "The web search failed. Answer from what you know and say the search did not work.";
@@ -160,33 +192,52 @@ export async function POST(req: NextRequest): Promise<Response> {
               content: `Here is some information to help answer:\n\n${findings.join("\n\n")}\n\nAnswer the question above using only what is here. Link the sources you used.`,
             },
           ];
-          const final = await streamGroqChat({
+          signal.throwIfAborted();
+          await streamGroqChat({
             apiKey,
             model,
             messages: finalMessages,
             temperature: 0.7,
-            onToken: (text) => send({ type: "token", text }),
-            signal: req.signal,
+            toolChoice: "none",
+            onToken,
+            signal,
           });
-          fullReply += final.content;
+          signal.throwIfAborted();
         }
 
         if (!fullReply.trim()) {
-          send({ type: "error", message: "Leo came back with an empty reply. Try asking again." });
-          controller.enqueue("data: [DONE]\n\n");
-          controller.close();
+          send({ type: "error", conversationId, message: "Leo came back with an empty reply. Try asking again." });
           return;
         }
 
-        const saved = addMessage(db, conversationId, "assistant", fullReply, usedMemoryIds);
+        const saved = saveReply(fullReply);
         send({ type: "done", conversationId, messageId: saved.id, usedMemories: usedMemoryIds });
-        controller.enqueue("data: [DONE]\n\n");
-        controller.close();
       } catch (error) {
-        send({ type: "error", message: friendlyErrorMessage(error) });
-        controller.enqueue("data: [DONE]\n\n");
-        controller.close();
+        let saved;
+        if (fullReply.trim()) {
+          try {
+            saved = saveReply(stoppedReply(fullReply));
+          } catch (saveError) {
+            console.error("Could not save the partial chat reply.", saveError);
+          }
+        }
+        send({
+          type: "error",
+          conversationId,
+          message: friendlyErrorMessage(error),
+          status: error instanceof GroqError ? error.status : undefined,
+          messageId: saved?.id,
+          usedMemories: saved?.usedMemories,
+        });
+      } finally {
+        if (!cancellation.signal.aborted) {
+          if (!signal.aborted) controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+          controller.close();
+        }
       }
+    },
+    cancel(reason) {
+      cancellation.abort(reason);
     },
   });
 

@@ -45,15 +45,19 @@ interface ScoredMemory {
 /**
  * Pick the memories most relevant to a message.
  * Score is the count of shared content words between the message and the
- * fact, plus concept expansions for the question words above. A fact needs
+ * fact, plus concept expansions for questions about the user. A fact needs
  * at least one shared word to be recalled. Ties break towards the most
  * recently saved fact. No embeddings, no network, and the result is fully
  * deterministic for a given store.
  */
 export function recallMemories(memories: Memory[], message: string, limit = 5): Memory[] {
   const queryTokens = new Set(tokenize(message));
-  for (const raw of message.toLowerCase().split(/[^a-z0-9]+/)) {
-    for (const expanded of CONCEPTS[raw] ?? []) queryTokens.add(expanded);
+  const words = message.toLowerCase().split(/[^a-z0-9]+/);
+  if (words.some((word) => word === "i" || word === "my" || word === "mine")) {
+    for (const word of words) {
+      if (!Object.hasOwn(CONCEPTS, word)) continue;
+      for (const expanded of CONCEPTS[word]) queryTokens.add(expanded);
+    }
   }
   if (queryTokens.size === 0) return [];
   const scored: ScoredMemory[] = [];

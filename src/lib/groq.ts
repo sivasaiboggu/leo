@@ -130,8 +130,10 @@ export async function streamGroqChat(options: StreamGroqOptions): Promise<Stream
         // instead of an HTTP error. Surface it instead of silently
         // ending with an empty reply.
         if (parsed && typeof parsed === "object" && "error" in parsed) {
-          const message = (parsed as { error?: { message?: string } }).error?.message;
-          throw new GroqError(400, message ?? "Groq reported an error while streaming.");
+          const { error } = parsed as { error?: { message?: string; code?: string | number; status?: number; type?: string } };
+          const rateLimited = error?.status === 429 || String(error?.code) === "429"
+            || error?.code === "rate_limit_exceeded" || error?.type === "rate_limit_error";
+          throw new GroqError(rateLimited ? 429 : 400, error?.message ?? "Groq reported an error while streaming.");
         }
         const delta = (parsed as { choices?: { delta?: unknown }[] })?.choices?.[0]?.delta;
         if (delta && typeof delta === "object") {
@@ -145,7 +147,7 @@ export async function streamGroqChat(options: StreamGroqOptions): Promise<Stream
   }
 
   const toolCalls: ToolCall[] = [];
-  for (const acc of [...toolCallsByIndex.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+  for (const [, acc] of [...toolCallsByIndex].sort(([a], [b]) => a - b)) {
     if (!acc.name) continue;
     const args = parseToolArguments(acc.arguments);
     if (args === null) continue;
