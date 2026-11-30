@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { sanitizeAttachments, type AttachmentInput } from "./attachments.ts";
 import type { Conversation, Memory, Message, Role } from "./types.ts";
 
 const SCHEMA = `
@@ -32,38 +33,50 @@ CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id
 `;
 
 let sharedDb: DatabaseSync | null = null;
+let sharedFile: string | null = null;
 
-/**
- * The messages table gained an attachments column in v2 so the names of
- * attached files survive a reload. It is added here rather than in the
- * schema above because databases created by v1 already exist; the check
- * makes the migration a no-op on new and migrated databases alike.
- */
-function ensureAttachmentsColumn(db: DatabaseSync): void {
+// Keep databases created before attachment support readable.
+function ensureAttachmentColumns(db: DatabaseSync): void {
   const columns = db.prepare("PRAGMA table_info(messages)").all() as { name: string }[];
   if (!columns.some((c) => c.name === "attachments")) {
     db.exec("ALTER TABLE messages ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'");
+  }
+  if (!columns.some((c) => c.name === "attachment_text")) {
+    db.exec("ALTER TABLE messages ADD COLUMN attachment_text TEXT NOT NULL DEFAULT '[]'");
   }
 }
 
 /** The app database. Uses LEO_DB_PATH when set, otherwise data/leo.db. */
 export function getDb(): DatabaseSync {
+  if (sharedDb && sharedFile && sharedFile !== ":memory:" && !fs.existsSync(/*turbopackIgnore: true*/ sharedFile)) {
+    sharedDb.close();
+    sharedDb = null;
+  }
   if (!sharedDb) {
     const file = process.env.LEO_DB_PATH ?? path.join(process.cwd(), "data", "leo.db");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    sharedDb = new DatabaseSync(file);
-    sharedDb.exec(SCHEMA);
-    ensureAttachmentsColumn(sharedDb);
+    const db = openDb(file);
+    sharedDb = db;
+    sharedFile = file;
   }
   return sharedDb;
 }
 
 /** A throwaway database for tests. Pass ":memory:" for an in-memory one. */
 export function openTestDb(file = ":memory:"): DatabaseSync {
+  return openDb(file);
+}
+
+function openDb(file: string): DatabaseSync {
   const db = new DatabaseSync(file);
-  db.exec(SCHEMA);
-  ensureAttachmentsColumn(db);
-  return db;
+  try {
+    db.exec(SCHEMA);
+    ensureAttachmentColumns(db);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 
 function parseUsedMemories(raw: string): string[] {
@@ -94,7 +107,7 @@ export function createConversation(db: DatabaseSync, title: string): Conversatio
 
 export function listConversations(db: DatabaseSync): Conversation[] {
   const rows = db
-    .prepare("SELECT id, title, created_at, updated_at FROM conversations ORDER BY updated_at DESC")
+    .prepare("SELECT id, title, created_at, updated_at FROM conversations ORDER BY updated_at DESC, rowid DESC")
     .all() as { id: string; title: string; created_at: number; updated_at: number }[];
   return rows.map((r) => ({ id: r.id, title: r.title, createdAt: r.created_at, updatedAt: r.updated_at }));
 }
@@ -160,7 +173,7 @@ export function searchConversations(db: DatabaseSync, query: string): SearchResu
 
   const titleRows = db
     .prepare(
-      "SELECT id, title, created_at, updated_at FROM conversations WHERE title LIKE ? ESCAPE '\\' ORDER BY updated_at DESC LIMIT 20",
+      "SELECT id, title, created_at, updated_at FROM conversations WHERE title LIKE ? ESCAPE '\\' ORDER BY updated_at DESC, rowid DESC LIMIT 20",
     )
     .all(pattern) as { id: string; title: string; created_at: number; updated_at: number }[];
   for (const row of titleRows) {
@@ -178,7 +191,7 @@ export function searchConversations(db: DatabaseSync, query: string): SearchResu
         `SELECT c.id, c.title, c.created_at, c.updated_at, m.content
          FROM conversations c JOIN messages m ON m.conversation_id = c.id
          WHERE m.content LIKE ? ESCAPE '\\'
-         ORDER BY m.created_at DESC LIMIT 40`,
+         ORDER BY m.created_at DESC, m.rowid DESC LIMIT 40`,
       )
       .all(pattern) as {
       id: string;
@@ -188,7 +201,8 @@ export function searchConversations(db: DatabaseSync, query: string): SearchResu
       content: string;
     }[];
     for (const row of messageRows) {
-      if (seen.has(row.id) || results.length >= 20) break;
+      if (results.length >= 20) break;
+      if (seen.has(row.id)) continue;
       seen.add(row.id);
       results.push({
         conversation: { id: row.id, title: row.title, createdAt: row.created_at, updatedAt: row.updated_at },
@@ -211,6 +225,7 @@ export function addMessage(
   content: string,
   usedMemories: string[] = [],
   attachments: string[] = [],
+  attachmentText: AttachmentInput[] = [],
 ): Message {
   const msg: Message = {
     id: randomUUID(),
@@ -222,7 +237,7 @@ export function addMessage(
     createdAt: Date.now(),
   };
   db.prepare(
-    "INSERT INTO messages (id, conversation_id, role, content, used_memories, attachments, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO messages (id, conversation_id, role, content, used_memories, attachments, attachment_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
   ).run(
     msg.id,
     msg.conversationId,
@@ -230,6 +245,7 @@ export function addMessage(
     msg.content,
     JSON.stringify(msg.usedMemories),
     JSON.stringify(msg.attachments),
+    JSON.stringify(attachmentText),
     msg.createdAt,
   );
   touchConversation(db, conversationId);
@@ -239,7 +255,7 @@ export function addMessage(
 export function listMessages(db: DatabaseSync, conversationId: string): Message[] {
   const rows = db
     .prepare(
-      "SELECT id, conversation_id, role, content, used_memories, attachments, created_at FROM messages WHERE conversation_id = ? ORDER BY created_at ASC",
+      "SELECT id, conversation_id, role, content, used_memories, attachments, created_at FROM messages WHERE conversation_id = ? ORDER BY created_at ASC, rowid ASC",
     )
     .all(conversationId) as {
     id: string;
@@ -261,9 +277,22 @@ export function listMessages(db: DatabaseSync, conversationId: string): Message[
   }));
 }
 
+export function listMessageAttachments(
+  db: DatabaseSync,
+  conversationId: string,
+  newestOnly = false,
+): Map<string, AttachmentInput[]> {
+  const rows = db.prepare(
+    `SELECT id, attachment_text FROM messages
+     WHERE conversation_id = ? AND attachment_text != '[]'
+     ORDER BY created_at DESC, rowid DESC ${newestOnly ? "LIMIT 3" : ""}`,
+  ).all(conversationId) as { id: string; attachment_text: string }[];
+  return new Map(rows.map((row) => [row.id, sanitizeAttachments(JSON.parse(row.attachment_text))]));
+}
+
 export function listMemories(db: DatabaseSync): Memory[] {
   const rows = db
-    .prepare("SELECT id, fact, created_at FROM memories ORDER BY created_at DESC")
+    .prepare("SELECT id, fact, created_at FROM memories ORDER BY created_at DESC, rowid DESC")
     .all() as { id: string; fact: string; created_at: number }[];
   return rows.map((r) => ({ id: r.id, fact: r.fact, createdAt: r.created_at }));
 }

@@ -81,31 +81,28 @@ function unwrapDuckDuckGoLink(href: string): string {
 /** Parse DuckDuckGo's HTML results page into structured results. Pure. */
 export function parseDuckDuckGoHtml(html: string, limit = 5): SearchResult[] {
   const results: SearchResult[] = [];
-  const linkPattern = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-  const snippetPattern = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
-  const links: { href: string; title: string }[] = [];
-  const snippets: string[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = linkPattern.exec(html)) !== null) {
-    links.push({ href: m[1], title: stripTags(m[2]) });
-  }
-  while ((m = snippetPattern.exec(html)) !== null) {
-    snippets.push(stripTags(m[1]));
-  }
-  for (let i = 0; i < links.length && results.length < limit; i++) {
-    const url = unwrapDuckDuckGoLink(links[i].href);
-    if (!url.startsWith("http")) continue;
-    results.push({ title: links[i].title, url, snippet: snippets[i] ?? "" });
+  const resultBoundary = /<div\b[^>]*class="(?:[^"]*\s)?(?:web-result|result)(?=\s|")[^"]*"/i;
+  const linkPattern = /<a\b(?=[^>]*\bclass="result__a")(?=[^>]*\bhref="([^"]+)")[^>]*>([\s\S]*?)<\/a>/i;
+  const snippetPattern = /<a\b[^>]*\bclass="result__snippet"[^>]*>([\s\S]*?)<\/a>/i;
+  for (const block of html.split(resultBoundary).slice(1)) {
+    if (results.length >= limit) break;
+    const link = block.match(linkPattern);
+    if (!link) continue;
+    const url = unwrapDuckDuckGoLink(link[1]);
+    if (!/^https?:\/\//i.test(url)) continue;
+    const snippet = block.match(snippetPattern);
+    results.push({ title: stripTags(link[2]), url, snippet: snippet ? stripTags(snippet[1]) : "" });
   }
   return results;
 }
 
 /** Run a real web search through DuckDuckGo's HTML endpoint. No API key. */
-export async function searchWeb(query: string, count = 5): Promise<SearchResult[]> {
+export async function searchWeb(query: string, count = 5, signal?: AbortSignal): Promise<SearchResult[]> {
   const safeCount = Math.min(Math.max(count || 5, 1), 8);
+  const timeout = AbortSignal.timeout(15000);
   const res = await fetch(`${DDG_URL}?q=${encodeURIComponent(query)}`, {
     headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
-    signal: AbortSignal.timeout(15000),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
   if (!res.ok) throw new Error(`Web search failed with status ${res.status}`);
   const html = await res.text();

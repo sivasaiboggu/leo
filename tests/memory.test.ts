@@ -53,3 +53,16 @@ test("recall ranks by shared words, then by recency, and respects the limit", ()
   const found = recallMemories(memories, "what do I study in computer science?", 2);
   assert.deepEqual(found.map((m) => m.id), ["new", "old"]);
 });
+
+test("public questions do not expand into personal location or work memories", () => {
+  const memories = [
+    memory("1", "I am from Gooty", 100),
+    memory("2", "My internship is at Whispry", 200),
+  ];
+  assert.deepEqual(recallMemories(memories, "Where is the Eiffel Tower?"), []);
+  assert.deepEqual(recallMemories(memories, "How does this work?"), []);
+});
+
+test("ordinary words that match object properties do not break recall", () => {
+  assert.deepEqual(recallMemories([], "What constructor do I use?"), []);
+});

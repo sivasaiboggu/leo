@@ -131,3 +131,26 @@ test("titleFromMessage cuts long titles at a word boundary", () => {
     "a".repeat(60) + "...",
   );
 });
+
+test("same-millisecond search matches prefer the last inserted message", () => {
+  const db = openTestDb();
+  const chat = createConversation(db, "Notes");
+  const first = addMessage(db, chat.id, "user", "needle first");
+  addMessage(db, chat.id, "assistant", "needle second");
+  db.exec("UPDATE messages SET created_at = 1");
+  assert.equal(listMessages(db, chat.id)[0].id, first.id);
+  assert.equal(searchConversations(db, "needle")[0].snippet, "needle second");
+  db.close();
+});
+
+test("duplicate message matches do not hide other matching conversations", () => {
+  const db = openTestDb();
+  const first = createConversation(db, "First");
+  const second = createConversation(db, "Second");
+  addMessage(db, first.id, "user", "needle");
+  addMessage(db, first.id, "assistant", "needle");
+  addMessage(db, second.id, "user", "needle");
+  db.prepare("UPDATE messages SET created_at = CASE WHEN conversation_id = ? THEN 2 ELSE 1 END").run(first.id);
+  assert.equal(searchConversations(db, "needle").length, 2);
+  db.close();
+});
