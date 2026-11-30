@@ -1,3 +1,5 @@
+import type { ModelId } from "./models.ts";
+
 export type Role = "user" | "assistant";
 
 export interface ChatMessage {
@@ -16,6 +18,8 @@ export interface Message extends ChatMessage {
   id: string;
   conversationId: string;
   usedMemories: string[];
+  /** Names of files attached to this message, for display. */
+  attachments?: string[];
   createdAt: number;
 }
 
@@ -30,6 +34,7 @@ export type Tone = "warm" | "balanced" | "concise";
 export interface AssistantSettings {
   assistantName: string;
   tone: Tone;
+  model: ModelId;
 }
 
 export interface ToolCall {

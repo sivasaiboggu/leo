@@ -161,6 +161,25 @@ test("streamGroqChat sends tool_choice when given", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+test("streamGroqChat passes the model option through", async () => {
+  let capturedBody: Record<string, unknown> = {};
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    capturedBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    return sseResponse([sseData({ choices: [{ delta: { content: "ok" } }] }), "data: [DONE]\n\n"]);
+  }) as typeof fetch;
+  try {
+    const result = await streamGroqChat({
+      apiKey: "test-key",
+      model: "openai/gpt-oss-120b",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(result.content, "ok");
+    assert.equal(capturedBody.model, "openai/gpt-oss-120b");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("streamGroqChat skips a malformed SSE event and keeps reading", async () => {
   globalThis.fetch = (async () =>
     sseResponse([

@@ -33,6 +33,19 @@ CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id
 
 let sharedDb: DatabaseSync | null = null;
 
+/**
+ * The messages table gained an attachments column in v2 so the names of
+ * attached files survive a reload. It is added here rather than in the
+ * schema above because databases created by v1 already exist; the check
+ * makes the migration a no-op on new and migrated databases alike.
+ */
+function ensureAttachmentsColumn(db: DatabaseSync): void {
+  const columns = db.prepare("PRAGMA table_info(messages)").all() as { name: string }[];
+  if (!columns.some((c) => c.name === "attachments")) {
+    db.exec("ALTER TABLE messages ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'");
+  }
+}
+
 /** The app database. Uses LEO_DB_PATH when set, otherwise data/leo.db. */
 export function getDb(): DatabaseSync {
   if (!sharedDb) {
@@ -40,6 +53,7 @@ export function getDb(): DatabaseSync {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     sharedDb = new DatabaseSync(file);
     sharedDb.exec(SCHEMA);
+    ensureAttachmentsColumn(sharedDb);
   }
   return sharedDb;
 }
@@ -48,6 +62,7 @@ export function getDb(): DatabaseSync {
 export function openTestDb(file = ":memory:"): DatabaseSync {
   const db = new DatabaseSync(file);
   db.exec(SCHEMA);
+  ensureAttachmentsColumn(db);
   return db;
 }
 
@@ -98,6 +113,93 @@ export function deleteConversation(db: DatabaseSync, id: string): boolean {
   return result.changes > 0;
 }
 
+/**
+ * Rename a conversation. The title is trimmed and cut to 100 characters.
+ * Returns false when the new title is empty or the conversation is missing.
+ */
+export function renameConversation(db: DatabaseSync, id: string, title: string): boolean {
+  const clean = title.trim();
+  if (!clean) return false;
+  const result = db
+    .prepare("UPDATE conversations SET title = ?, updated_at = ? WHERE id = ?")
+    .run(clean.slice(0, 100), Date.now(), id);
+  return result.changes > 0;
+}
+
+export interface SearchResult {
+  conversation: Conversation;
+  /** Short text around the match; the title itself for title matches. */
+  snippet: string;
+  matchedIn: "title" | "message";
+}
+
+function escapeLike(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
+}
+
+function messageSnippet(content: string, query: string): string {
+  const flat = content.replace(/\s+/g, " ");
+  const at = flat.toLowerCase().indexOf(query.toLowerCase());
+  if (at === -1) return flat.slice(0, 80);
+  const start = Math.max(0, at - 40);
+  const end = Math.min(flat.length, at + query.length + 40);
+  return (start > 0 ? "..." : "") + flat.slice(start, end) + (end < flat.length ? "..." : "");
+}
+
+/**
+ * Search conversations by title and by message text. Title matches come
+ * first, then message matches for conversations not already listed.
+ * At most 20 results; the query is escaped so % and _ are literal.
+ */
+export function searchConversations(db: DatabaseSync, query: string): SearchResult[] {
+  const clean = query.trim();
+  if (!clean) return [];
+  const pattern = `%${escapeLike(clean)}%`;
+  const results: SearchResult[] = [];
+  const seen = new Set<string>();
+
+  const titleRows = db
+    .prepare(
+      "SELECT id, title, created_at, updated_at FROM conversations WHERE title LIKE ? ESCAPE '\\' ORDER BY updated_at DESC LIMIT 20",
+    )
+    .all(pattern) as { id: string; title: string; created_at: number; updated_at: number }[];
+  for (const row of titleRows) {
+    seen.add(row.id);
+    results.push({
+      conversation: { id: row.id, title: row.title, createdAt: row.created_at, updatedAt: row.updated_at },
+      snippet: row.title,
+      matchedIn: "title",
+    });
+  }
+
+  if (results.length < 20) {
+    const messageRows = db
+      .prepare(
+        `SELECT c.id, c.title, c.created_at, c.updated_at, m.content
+         FROM conversations c JOIN messages m ON m.conversation_id = c.id
+         WHERE m.content LIKE ? ESCAPE '\\'
+         ORDER BY m.created_at DESC LIMIT 40`,
+      )
+      .all(pattern) as {
+      id: string;
+      title: string;
+      created_at: number;
+      updated_at: number;
+      content: string;
+    }[];
+    for (const row of messageRows) {
+      if (seen.has(row.id) || results.length >= 20) break;
+      seen.add(row.id);
+      results.push({
+        conversation: { id: row.id, title: row.title, createdAt: row.created_at, updatedAt: row.updated_at },
+        snippet: messageSnippet(row.content, clean),
+        matchedIn: "message",
+      });
+    }
+  }
+  return results;
+}
+
 export function touchConversation(db: DatabaseSync, id: string): void {
   db.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(Date.now(), id);
 }
@@ -108,6 +210,7 @@ export function addMessage(
   role: Role,
   content: string,
   usedMemories: string[] = [],
+  attachments: string[] = [],
 ): Message {
   const msg: Message = {
     id: randomUUID(),
@@ -115,11 +218,20 @@ export function addMessage(
     role,
     content,
     usedMemories,
+    attachments,
     createdAt: Date.now(),
   };
   db.prepare(
-    "INSERT INTO messages (id, conversation_id, role, content, used_memories, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-  ).run(msg.id, msg.conversationId, msg.role, msg.content, JSON.stringify(msg.usedMemories), msg.createdAt);
+    "INSERT INTO messages (id, conversation_id, role, content, used_memories, attachments, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run(
+    msg.id,
+    msg.conversationId,
+    msg.role,
+    msg.content,
+    JSON.stringify(msg.usedMemories),
+    JSON.stringify(msg.attachments),
+    msg.createdAt,
+  );
   touchConversation(db, conversationId);
   return msg;
 }
@@ -127,7 +239,7 @@ export function addMessage(
 export function listMessages(db: DatabaseSync, conversationId: string): Message[] {
   const rows = db
     .prepare(
-      "SELECT id, conversation_id, role, content, used_memories, created_at FROM messages WHERE conversation_id = ? ORDER BY created_at ASC",
+      "SELECT id, conversation_id, role, content, used_memories, attachments, created_at FROM messages WHERE conversation_id = ? ORDER BY created_at ASC",
     )
     .all(conversationId) as {
     id: string;
@@ -135,6 +247,7 @@ export function listMessages(db: DatabaseSync, conversationId: string): Message[
     role: string;
     content: string;
     used_memories: string;
+    attachments: string;
     created_at: number;
   }[];
   return rows.map((r) => ({
@@ -143,6 +256,7 @@ export function listMessages(db: DatabaseSync, conversationId: string): Message[
     role: r.role as Role,
     content: r.content,
     usedMemories: parseUsedMemories(r.used_memories),
+    attachments: parseUsedMemories(r.attachments ?? "[]"),
     createdAt: r.created_at,
   }));
 }

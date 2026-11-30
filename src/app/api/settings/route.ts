@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, getSetting, setSetting } from "@/lib/db";
+import { DEFAULT_MODEL, isValidModel, type ModelId } from "@/lib/models";
 import type { Tone } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const TONES: Tone[] = ["warm", "balanced", "concise"];
 
+function currentSettings(db: ReturnType<typeof getDb>) {
+  const model = getSetting(db, "model", DEFAULT_MODEL);
+  return {
+    assistantName: getSetting(db, "assistant_name", "Leo"),
+    tone: getSetting(db, "tone", "warm"),
+    model: isValidModel(model) ? model : DEFAULT_MODEL,
+  };
+}
+
 export async function GET(): Promise<Response> {
-  const db = getDb();
-  return NextResponse.json({
-    settings: {
-      assistantName: getSetting(db, "assistant_name", "Leo"),
-      tone: getSetting(db, "tone", "warm"),
-    },
-  });
+  return NextResponse.json({ settings: currentSettings(getDb()) });
 }
 
 export async function PUT(req: NextRequest): Promise<Response> {
@@ -23,7 +27,7 @@ export async function PUT(req: NextRequest): Promise<Response> {
   } catch {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
-  const input = body as { assistantName?: unknown; tone?: unknown };
+  const input = body as { assistantName?: unknown; tone?: unknown; model?: unknown };
   const db = getDb();
 
   if (input.assistantName !== undefined) {
@@ -43,10 +47,12 @@ export async function PUT(req: NextRequest): Promise<Response> {
     setSetting(db, "tone", input.tone);
   }
 
-  return NextResponse.json({
-    settings: {
-      assistantName: getSetting(db, "assistant_name", "Leo"),
-      tone: getSetting(db, "tone", "warm"),
-    },
-  });
+  if (input.model !== undefined) {
+    if (!isValidModel(input.model)) {
+      return NextResponse.json({ error: "Model must be openai/gpt-oss-20b or openai/gpt-oss-120b." }, { status: 400 });
+    }
+    setSetting(db, "model", input.model as ModelId);
+  }
+
+  return NextResponse.json({ settings: currentSettings(db) });
 }

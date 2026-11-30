@@ -27,6 +27,10 @@ export async function GET(_req: NextRequest, ctx: Context): Promise<Response> {
   for (const message of messages) {
     lines.push(message.role === "user" ? "## You" : `## ${assistantName}`);
     lines.push("");
+    if (message.attachments && message.attachments.length > 0) {
+      lines.push(`Attached: ${message.attachments.join(", ")}`);
+      lines.push("");
+    }
     lines.push(message.content);
     lines.push("");
   }

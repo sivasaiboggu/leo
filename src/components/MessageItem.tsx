@@ -6,6 +6,12 @@ import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
 import type { Message } from "@/lib/types";
 
+function formatTime(timestamp: number): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(timestamp),
+  );
+}
+
 function CodeBlock({ children }: { children?: React.ReactNode }) {
   const preRef = useRef<HTMLPreElement>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -24,15 +30,15 @@ function CodeBlock({ children }: { children?: React.ReactNode }) {
   return (
     <div className="my-4 overflow-hidden rounded-xl border border-line bg-raised">
       <div className="flex items-center justify-between gap-3 px-3 pt-1">
-        <span role="status" className="text-xs text-muted">
+        <span role="status" className="text-xs text-ink">
           {copyStatus === "copied" ? "Code copied" : copyStatus === "failed" ? "Select and copy the code manually." : ""}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-muted hover:text-ink"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-ink hover:bg-surface"
         >
-          {copyStatus === "copied" ? <Check size={14} /> : <Copy size={14} />}
+          {copyStatus === "copied" ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
           Copy code
         </button>
       </div>
@@ -61,16 +67,16 @@ const markdownComponents = {
   ol: ({ children }: { children?: React.ReactNode }) => (
     <ol className="my-2 list-decimal space-y-1 pl-5">{children}</ol>
   ),
-  li: ({ children }: { children?: React.ReactNode }) => <li className="leading-7">{children}</li>,
-  p: ({ children }: { children?: React.ReactNode }) => <p className="my-2 leading-7 first:mt-0 last:mb-0">{children}</p>,
+  li: ({ children }: { children?: React.ReactNode }) => <li className="leading-[1.6]">{children}</li>,
+  p: ({ children }: { children?: React.ReactNode }) => <p className="my-2 leading-[1.6] first:mt-0 last:mb-0">{children}</p>,
   h1: ({ children }: { children?: React.ReactNode }) => (
-    <h1 className="mb-2 mt-4 text-xl font-semibold leading-8 first:mt-0">{children}</h1>
+    <h1 className="mb-2 mt-4 text-xl font-semibold leading-[1.15] first:mt-0">{children}</h1>
   ),
   h2: ({ children }: { children?: React.ReactNode }) => (
-    <h2 className="mb-2 mt-4 text-lg font-semibold leading-7 first:mt-0">{children}</h2>
+    <h2 className="mb-2 mt-4 text-lg font-semibold leading-[1.2] first:mt-0">{children}</h2>
   ),
   h3: ({ children }: { children?: React.ReactNode }) => (
-    <h3 className="mb-1 mt-3 text-base font-semibold leading-6 first:mt-0">{children}</h3>
+    <h3 className="mb-1 mt-3 text-base font-semibold leading-[1.25] first:mt-0">{children}</h3>
   ),
   blockquote: ({ children }: { children?: React.ReactNode }) => (
     <blockquote className="my-2 border-l-2 border-line-strong pl-4 text-muted">{children}</blockquote>
@@ -98,12 +104,33 @@ interface MessageItemProps {
 }
 
 export default function MessageItem({ message, assistantName, memoryById, streaming, toolStatus }: MessageItemProps) {
+  const [copied, setCopied] = useState(false);
+
+  const copyReply = async () => {
+    if (!message.content) return;
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard is unavailable; the reply is still readable in place.
+    }
+  };
+
   if (message.role === "user") {
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-2xl bg-accent-soft px-4 py-3 text-reading leading-relaxed">
+      <div className="flex flex-col items-end">
+        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-(--radius-panel) bg-accent-soft px-5 py-3.5 text-reading leading-[1.6]">
+          {message.attachments && message.attachments.length > 0 && (
+            <p className="mb-1.5 font-mono text-[11px] leading-4 text-muted">
+              Attached: {message.attachments.join(", ")}
+            </p>
+          )}
           {message.content}
         </div>
+        <time dateTime={new Date(message.createdAt).toISOString()} className="mt-1.5 pr-1 font-mono text-[11px] leading-4 text-faint tabular-nums">
+          {formatTime(message.createdAt)}
+        </time>
       </div>
     );
   }
@@ -113,12 +140,17 @@ export default function MessageItem({ message, assistantName, memoryById, stream
     .filter((fact): fact is string => typeof fact === "string");
 
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-4">
       <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent">
         {assistantName.charAt(0).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="mb-1 text-[13px] font-medium leading-5 text-muted">{assistantName}</p>
+        <p className="mb-1 flex items-baseline gap-2">
+          <span className="text-[13px] font-medium leading-5 text-muted">{assistantName}</span>
+          <time dateTime={new Date(message.createdAt).toISOString()} className="font-mono text-[11px] leading-4 text-faint tabular-nums">
+            {formatTime(message.createdAt)}
+          </time>
+        </p>
         <div className="message-markdown text-reading text-ink">
           {message.content ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
@@ -136,7 +168,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
         </div>
         {remembered.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-faint">Used in this reply</span>
+            <span className="font-mono text-[11px] text-faint">Used in this reply</span>
             {remembered.map((fact, i) => (
               <span
                 key={`${fact}-${i}`}
@@ -147,6 +179,17 @@ export default function MessageItem({ message, assistantName, memoryById, stream
               </span>
             ))}
           </div>
+        )}
+        {!streaming && message.content && (
+          <button
+            type="button"
+            onClick={copyReply}
+            aria-label="Copy reply"
+            className="mt-1.5 flex items-center gap-1 rounded-lg px-1.5 py-1 text-xs text-faint transition-colors hover:bg-raised hover:text-ink"
+          >
+            {copied ? <Check aria-hidden="true" size={13} /> : <Copy aria-hidden="true" size={13} />}
+            {copied ? "Copied" : "Copy"}
+          </button>
         )}
       </div>
     </div>

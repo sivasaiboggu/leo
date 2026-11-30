@@ -36,6 +36,9 @@ yarn-error.log*
 # local data (chats, memories, settings live here; never commit)
 data/
 
+# generated pdf.js worker (rebuilt by postinstall; never commit)
+/public/pdf.worker.mjs
+
 # vercel
 .vercel
 

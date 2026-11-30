@@ -8,6 +8,9 @@ import Composer from "@/components/Composer";
 import MemoryPanel from "@/components/MemoryPanel";
 import Overlay from "@/components/Overlay";
 import SettingsModal from "@/components/SettingsModal";
+import { DEFAULT_MODEL, isValidThemePreference, modelLabel, resolveThemePreference } from "@/lib/models";
+import type { ThemePreference } from "@/lib/models";
+import type { AttachmentInput } from "@/lib/attachments";
 import type { AssistantSettings, Conversation, Memory, Message } from "@/lib/types";
 
 interface ChatEvent {
@@ -19,6 +22,29 @@ interface ChatEvent {
   usedMemories?: string[];
   message?: string;
 }
+
+function getStoredThemePref(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  try {
+    const stored = window.localStorage.getItem("leo-theme");
+    return isValidThemePreference(stored) ? stored : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function applyThemePref(pref: ThemePreference): void {
+  const prefersDark =
+    typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", resolveThemePreference(pref, prefersDark) === "dark");
+  try {
+    window.localStorage.setItem("leo-theme", pref);
+  } catch {
+    // Theme still applies for this visit.
+  }
+}
+
+const THEME_CYCLE: ThemePreference[] = ["light", "dark", "system"];
 
 function getThemeSnapshot(): "light" | "dark" {
   if (typeof document === "undefined") return "light";
@@ -59,7 +85,12 @@ export default function Home() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
-  const [settings, setSettings] = useState<AssistantSettings>({ assistantName: "Leo", tone: "warm" });
+  const [settings, setSettings] = useState<AssistantSettings>({
+    assistantName: "Leo",
+    tone: "warm",
+    model: DEFAULT_MODEL,
+  });
+  const [themePref, setThemePref] = useState<ThemePreference>(getStoredThemePref);
   const [sending, setSending] = useState(false);
   const [toolStatus, setToolStatus] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
@@ -79,6 +110,10 @@ export default function Home() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
   const chatRequest = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const isMac =
+    typeof navigator !== "undefined" && /mac/i.test(navigator.platform ?? "");
 
   const memoryById = useMemo(() => {
     const map = new Map<string, string>();
@@ -142,15 +177,65 @@ export default function Home() {
     }
   }, [theme]);
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    try {
-      localStorage.setItem("leo-theme", next);
-    } catch {
-      // Theme still applies for this visit.
-    }
-    document.documentElement.classList.toggle("dark", next === "dark");
+  // Keep the <html> class in step with the stored preference, and follow
+  // the OS while the preference is "system".
+  useEffect(() => {
+    applyThemePref(themePref);
+    if (themePref !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyThemePref("system");
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [themePref]);
+
+  const changeThemePref = (pref: ThemePreference) => setThemePref(pref);
+
+  const cycleTheme = () => {
+    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(themePref) + 1) % THEME_CYCLE.length];
+    setThemePref(next);
   };
+
+  const focusSearch = useCallback(() => {
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(true);
+      setTimeout(() => searchRef.current?.focus(), 60);
+      return;
+    }
+    searchRef.current?.focus();
+  }, []);
+
+  const newChat = useCallback(() => {
+    setChatUrl(null, "push");
+    setActiveId(null);
+    setMessages([]);
+    setErrorBanner(null);
+    setSidebarOpen(false);
+  }, []);
+
+  // Ctrl/Cmd+K focuses search, Ctrl/Cmd+Shift+O starts a new chat.
+  // Ignored while typing in a field, except Escape which leaves it.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing =
+        !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if (e.key === "Escape" && typing) {
+        target.blur();
+        return;
+      }
+      if (typing || e.altKey) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "k" && !e.shiftKey) {
+        e.preventDefault();
+        focusSearch();
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        newChat();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [focusSearch, newChat]);
 
   const selectConversation = useCallback(async (id: string | null) => {
     const request = ++chatRequest.current;
@@ -191,7 +276,7 @@ export default function Home() {
   };
 
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, attachments: AttachmentInput[] = []) => {
       const clean = text.trim();
       if (!clean || sendingRef.current) return;
       sendingRef.current = true;
@@ -208,6 +293,7 @@ export default function Home() {
         role: "user",
         content: clean,
         usedMemories: [],
+        attachments: attachments.map((a) => a.name),
         createdAt: Date.now(),
       };
       const pending: Message = {
@@ -221,11 +307,14 @@ export default function Home() {
       setMessages((prev) => [...prev, userMessage, pending]);
 
       let displayedId = activeId;
+      const controller = new AbortController();
+      abortRef.current = controller;
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: clean, conversationId: activeId }),
+          body: JSON.stringify({ message: clean, conversationId: activeId, attachments }),
+          signal: controller.signal,
         });
         if (!res.ok || !res.body) {
           let detail = "Couldn’t send your message. Check the connection and try again.";
@@ -316,10 +405,18 @@ export default function Home() {
           refreshHistory();
         }
       } catch {
-        setErrorBanner("The connection dropped. Check your connection before sending another message.");
-        setMessages((prev) => prev.filter((m) => m.id !== "pending"));
-        setToolStatus(null);
+        // A stop leaves the question in place and drops the pending
+        // reply quietly; a real failure gets a banner.
+        if (controller.signal.aborted) {
+          setMessages((prev) => prev.filter((m) => m.id !== "pending"));
+          setToolStatus(null);
+        } else {
+          setErrorBanner("The connection dropped. Check your connection before sending another message.");
+          setMessages((prev) => prev.filter((m) => m.id !== "pending"));
+          setToolStatus(null);
+        }
       } finally {
+        if (abortRef.current === controller) abortRef.current = null;
         sendingRef.current = false;
         setSending(false);
         const currentId = new URLSearchParams(window.location.search).get("chat");
@@ -328,6 +425,41 @@ export default function Home() {
     },
     [activeId, refreshHistory, selectConversation],
   );
+
+  const stopReply = () => {
+    abortRef.current?.abort();
+  };
+
+  const renameConversation = async (id: string, title: string) => {
+    try {
+      const res = await fetch(`/api/conversations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      if (!res.ok) return;
+      const data: unknown = await res.json();
+      const renamed = (data as { conversation: Conversation }).conversation;
+      setConversations((prev) => prev.map((c) => (c.id === id ? renamed : c)));
+    } catch {
+      // The old title stays; renaming again retries.
+    }
+  };
+
+  const changeModel = async (model: string) => {
+    const next = { ...settings, model: model as AssistantSettings["model"] };
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model }),
+      });
+      if (!res.ok) return;
+      setSettings(next);
+    } catch {
+      // The old model stays; picking again retries.
+    }
+  };
 
   const deleteConversation = async (id: string) => {
     const conv = conversations.find((c) => c.id === id);
@@ -397,6 +529,9 @@ export default function Home() {
       assistantName={settings.assistantName}
       memoryCount={memories.length}
       theme={theme}
+      themePref={themePref}
+      model={settings.model}
+      searchRef={searchRef}
       sending={sending}
       loading={historyState === "loading"}
       loadError={historyState === "error"}
@@ -407,15 +542,23 @@ export default function Home() {
       onClose={onClose}
       onSelect={openConversation}
       onNew={() => openConversation(null)}
+      onDelete={deleteConversation}
+      onRename={(id, title) => void renameConversation(id, title)}
       onOpenMemory={() => setMemoryOpen(true)}
       onOpenSettings={() => setSettingsOpen(true)}
-      onToggleTheme={toggleTheme}
+      onCycleTheme={cycleTheme}
     />
   );
 
   return (
     <div className="flex h-dvh overflow-hidden bg-paper">
-      <aside className="hidden w-64 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-on-accent"
+      >
+        Skip to chat
+      </a>
+      <aside aria-label="Chats" className="hidden w-64 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
 
       {sidebarOpen && (
         <Overlay className="sidebar-dialog lg:hidden" labelledBy="sidebar-title" onClose={() => setSidebarOpen(false)}>
@@ -424,7 +567,7 @@ export default function Home() {
         </Overlay>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main id="main" className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-line px-3 py-2 sm:px-5">
           <button
             type="button"
@@ -432,11 +575,24 @@ export default function Home() {
             aria-label="Open chats"
             className="icon-action lg:hidden"
           >
-            <Menu size={18} />
+            <Menu aria-hidden="true" size={18} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-6">
+          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-6" title={activeConversation?.title ?? "New chat"}>
             {activeConversation?.title ?? (activeId ? "Chat" : "New chat")}
           </h1>
+          <select
+            value={modelLabel(settings.model)}
+            onChange={(e) =>
+              void changeModel(e.target.value === "120b" ? "openai/gpt-oss-120b" : "openai/gpt-oss-20b")
+            }
+            aria-label="Model"
+            title="Model"
+            name="model"
+            className="shrink-0 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-muted outline-none transition-colors hover:text-ink focus:border-accent focus:ring-2 focus:ring-accent/20"
+          >
+            <option value="20b">20b</option>
+            <option value="120b">120b</option>
+          </select>
           {activeId && (
             <>
               <button
@@ -446,7 +602,7 @@ export default function Home() {
                 title="Export as Markdown"
                 className="icon-action"
               >
-                <Download size={17} />
+                <Download aria-hidden="true" size={17} />
               </button>
               <button
                 type="button"
@@ -456,7 +612,7 @@ export default function Home() {
                 disabled={sending}
                 className="icon-action"
               >
-                <Trash2 size={17} />
+                <Trash2 aria-hidden="true" size={17} />
               </button>
             </>
           )}
@@ -464,7 +620,7 @@ export default function Home() {
 
         {(keyMissing || errorBanner) && (
           <div className="mx-auto flex w-full max-w-3xl items-start gap-2 px-4 pt-3 sm:px-6">
-            <div className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed">
+            <div className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-[1.6]">
               <p role="alert" className="text-error">
                 {keyMissing ? (
                   <>Add <code className="font-mono">GROQ_API_KEY</code> to your <code className="font-mono">.env</code> file and restart Leo. <a className="underline" href="https://console.groq.com/">Get a Groq key</a>.</>
@@ -480,7 +636,7 @@ export default function Home() {
             <button type="button" className="icon-action" aria-label="Dismiss error" onClick={() => {
               setErrorBanner(null);
               setKeyMissing(false);
-            }}><X size={17} /></button>
+            }}><X aria-hidden="true" size={17} /></button>
           </div>
         )}
 
@@ -497,37 +653,34 @@ export default function Home() {
               )}
             </div>
           ) : messages.length === 0 ? (
-            <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center px-5 py-7 text-center">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-2xl font-semibold text-accent">
-                {settings.assistantName.charAt(0).toUpperCase()}
-              </span>
-              <h2 className="mt-5 max-w-full wrap-anywhere text-heading font-semibold tracking-tight">
-                {settings.assistantName}
+            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-5 py-10">
+              <h2 className="max-w-full wrap-anywhere text-display font-bold leading-[1.02] tracking-[-0.04em]">
+                Ask {settings.assistantName} anything.
               </h2>
-              <p className="mt-3 max-w-[48ch] text-reading leading-relaxed text-muted">
+              <p className="mt-6 max-w-[52ch] text-lg leading-[1.6] text-muted">
                 Ask a question, look something up, or tell me what to remember.
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-10 flex flex-wrap items-center gap-2.5">
                 {SUGGESTIONS.map((suggestion) => (
                   <button
                     key={suggestion}
                     type="button"
                     onClick={() => void sendMessage(suggestion)}
                     disabled={sending}
-                    className="rounded-full border border-line-strong bg-surface px-4 py-2 text-sm transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+                    className="rounded-full border border-line-strong bg-surface px-5 py-3 text-sm transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
                   >
                     {suggestion}
                   </button>
                 ))}
               </div>
               {memories.length > 0 && (
-                <p className="mt-5 text-detail leading-5 text-faint tabular-nums">
+                <p className="mt-12 font-mono text-xs leading-5 text-faint tabular-nums">
                   {new Intl.NumberFormat("en").format(memories.length)} {memories.length === 1 ? "fact" : "facts"} saved
                 </p>
               )}
             </div>
           ) : (
-            <div className="transcript mx-auto max-w-3xl space-y-6 px-4 py-4 sm:space-y-8 sm:px-6 sm:py-8">
+            <div className="transcript mx-auto max-w-3xl space-y-8 px-6 py-6 sm:space-y-10 sm:px-8 sm:py-10">
               {messages.map((message) => (
                 <MessageItem
                   key={message.id}
@@ -542,10 +695,21 @@ export default function Home() {
           )}
         </div>
 
-        <div className="mx-auto w-full max-w-3xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
-          <Composer assistantName={settings.assistantName} sending={sending || chatState !== "ready"} onSend={(t) => void sendMessage(t)} />
+        <div className="mx-auto w-full max-w-3xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+          <Composer
+            assistantName={settings.assistantName}
+            model={settings.model}
+            onModelChange={(model) => void changeModel(model)}
+            sending={sending || chatState !== "ready"}
+            onSend={(t, a) => void sendMessage(t, a)}
+            onStop={stopReply}
+          />
           <p className="mt-2.5 text-center text-xs leading-4 text-faint">
             Check important facts in Leo’s replies.
+          </p>
+          <p className="mt-1 hidden text-center text-xs leading-4 text-faint sm:block">
+            {isMac ? "Cmd+K" : "Ctrl+K"} to search, {isMac ? "Cmd+Shift+O" : "Ctrl+Shift+O"} for a
+            new chat.
           </p>
         </div>
       </main>
@@ -566,8 +730,10 @@ export default function Home() {
         <SettingsModal
           open={settingsOpen}
           settings={settings}
+          themePref={themePref}
           onClose={() => setSettingsOpen(false)}
           onSave={saveSettings}
+          onThemeChange={changeThemePref}
         />
       )}
     </div>

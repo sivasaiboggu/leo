@@ -9,7 +9,9 @@ import {
   listMessages,
   titleFromMessage,
 } from "@/lib/db";
+import { buildAttachmentBlock, sanitizeAttachments } from "@/lib/attachments";
 import { recallMemories } from "@/lib/memory";
+import { DEFAULT_MODEL, isValidModel } from "@/lib/models";
 import { buildSystemPrompt } from "@/lib/prompt";
 import { GROQ_TOOLS, formatSearchResults, getCurrentDateTime, searchWeb } from "@/lib/tools";
 import { GroqError, streamGroqChat, type GroqMessage } from "@/lib/groq";
@@ -47,7 +49,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   } catch {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
-  const input = body as { message?: unknown; conversationId?: unknown };
+  const input = body as { message?: unknown; conversationId?: unknown; attachments?: unknown };
   const message = typeof input.message === "string" ? input.message.trim() : "";
   if (!message) {
     return NextResponse.json({ error: "Message is required." }, { status: 400 });
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       { status: 400 },
     );
   }
+  const attachments = sanitizeAttachments(input.attachments);
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
@@ -82,6 +85,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   const history = listMessages(db, conversationId).slice(-20);
   const assistantName = getSetting(db, "assistant_name", "Leo");
   const tone = getSetting(db, "tone", "warm") as Tone;
+  const modelSetting = getSetting(db, "model", DEFAULT_MODEL);
+  const model = isValidModel(modelSetting) ? modelSetting : DEFAULT_MODEL;
   const recalled = recallMemories(listMemories(db), message, 5);
   const usedMemoryIds = recalled.map((m) => m.id);
   const systemPrompt = buildSystemPrompt({
@@ -91,12 +96,15 @@ export async function POST(req: NextRequest): Promise<Response> {
     now: new Date(),
   });
 
-  addMessage(db, conversationId, "user", message);
+  addMessage(db, conversationId, "user", message, [], attachments.map((a) => a.name));
+
+  const attachmentBlock = buildAttachmentBlock(attachments);
+  const modelMessage = attachmentBlock ? `${message}\n\n${attachmentBlock}` : message;
 
   const groqMessages: GroqMessage[] = [
     { role: "system", content: systemPrompt },
     ...history.map((m) => ({ role: m.role, content: m.content }) as GroqMessage),
-    { role: "user", content: message },
+    { role: "user", content: modelMessage },
   ];
 
   const stream = new ReadableStream<string>({
@@ -106,6 +114,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         let fullReply = "";
         const first = await streamGroqChat({
           apiKey,
+          model,
           messages: groqMessages,
           tools: GROQ_TOOLS,
           toolChoice: "auto",
@@ -153,6 +162,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           ];
           const final = await streamGroqChat({
             apiKey,
+            model,
             messages: finalMessages,
             temperature: 0.7,
             onToken: (text) => send({ type: "token", text }),

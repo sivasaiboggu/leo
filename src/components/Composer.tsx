@@ -1,17 +1,41 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Mic, Paperclip, Square, X } from "lucide-react";
+import { extractPdfText, MAX_ATTACHMENT_CHARS, MAX_ATTACHMENTS } from "@/lib/attachments";
+import { modelLabel, type ModelId } from "@/lib/models";
+import type { AttachmentInput } from "@/lib/attachments";
+
+const TEXT_EXTENSIONS = [".txt", ".md", ".json", ".csv", ".ts", ".tsx", ".js", ".py"];
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
+interface AttachedFile extends AttachmentInput {
+  size: number;
+  truncated: boolean;
+}
 
 interface ComposerProps {
   assistantName: string;
+  model: ModelId;
+  onModelChange: (model: string) => void;
   sending: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string, attachments: AttachmentInput[]) => void;
+  onStop: () => void;
 }
 
-export default function Composer({ assistantName, sending, onSend }: ComposerProps) {
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
+export default function Composer({ assistantName, model, onModelChange, sending, onSend, onStop }: ComposerProps) {
   const [value, setValue] = useState("");
+  const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<unknown>(null);
 
   const resize = () => {
     const el = textareaRef.current;
@@ -23,15 +47,151 @@ export default function Composer({ assistantName, sending, onSend }: ComposerPro
   const submit = () => {
     const text = value.trim();
     if (!text || sending) return;
-    onSend(text);
+    onSend(
+      text,
+      files.map((f) => ({ name: f.name, text: f.text })),
+    );
     setValue("");
+    setFiles([]);
+    setNote(null);
     requestAnimationFrame(() => {
       if (textareaRef.current) textareaRef.current.style.height = "auto";
     });
   };
 
+  const addFiles = async (picked: FileList | null) => {
+    if (!picked) return;
+    const notes: string[] = [];
+    const next = [...files];
+    for (const file of Array.from(picked)) {
+      if (next.length >= MAX_ATTACHMENTS) {
+        notes.push(`Only ${MAX_ATTACHMENTS} files can be attached at once.`);
+        break;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        notes.push(`${file.name} is over 2 MB, so it was skipped.`);
+        continue;
+      }
+      const lower = file.name.toLowerCase();
+      try {
+        let text: string;
+        if (lower.endsWith(".pdf")) {
+          text = await extractPdfText(await file.arrayBuffer());
+        } else if (TEXT_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+          text = await file.text();
+        } else {
+          notes.push(`${file.name} is not a supported file type.`);
+          continue;
+        }
+        if (!text.trim()) {
+          notes.push(`${file.name} has no readable text in it.`);
+          continue;
+        }
+        const truncated = text.length > MAX_ATTACHMENT_CHARS;
+        next.push({
+          name: file.name,
+          text: text.slice(0, MAX_ATTACHMENT_CHARS),
+          size: file.size,
+          truncated,
+        });
+        if (truncated) notes.push(`Only the first 20,000 characters of ${file.name} were kept.`);
+      } catch {
+        notes.push(`Could not read ${file.name}.`);
+      }
+    }
+    setFiles(next);
+    setNote(notes.length > 0 ? notes.join(" ") : null);
+  };
+
+  const startListening = () => {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: ((event: { results: { transcript: string }[][] }) => void) | null;
+        onend: (() => void) | null;
+        onerror: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: ((event: { results: { transcript: string }[][] }) => void) | null;
+        onend: (() => void) | null;
+        onerror: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+    const Recognition = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+    if (!Recognition) {
+      setNote("Voice input is not supported in this browser. Try Chrome.");
+      return;
+    }
+    if (listening) {
+      (recognitionRef.current as { stop: () => void } | null)?.stop();
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results)
+        .map((result) => result[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (transcript) {
+        setValue((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
+        requestAnimationFrame(resize);
+      }
+    };
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+    };
+    recognition.onerror = () => {
+      setListening(false);
+      recognitionRef.current = null;
+      setNote("Voice input did not work here. Try typing your question instead.");
+    };
+    recognitionRef.current = recognition;
+    setListening(true);
+    setNote(null);
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      recognitionRef.current = null;
+      setNote("Voice input did not work here. Try typing your question instead.");
+    }
+  };
+
   return (
-    <form className="composer border border-line-strong bg-surface p-2 focus-within:border-accent" aria-label="Compose a message" onSubmit={(event) => {
+    <div>
+      {files.length > 0 && (
+        <div className="flex flex-wrap gap-2 px-2 pb-2">
+          {files.map((file) => (
+            <span
+              key={file.name}
+              className="flex items-center gap-1.5 rounded-full bg-raised py-1 pl-3 pr-1.5 text-xs text-ink"
+            >
+              <span className="max-w-40 truncate font-medium">{file.name}</span>
+              <span className="text-faint">{formatFileSize(file.size)}</span>
+              <button
+                type="button"
+                onClick={() => setFiles((prev) => prev.filter((f) => f.name !== file.name))}
+                aria-label={`Remove ${file.name}`}
+                className="min-w-8 rounded-full p-2 text-muted hover:bg-surface hover:text-ink"
+              >
+                <X aria-hidden="true" size={13} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {note && <p className="px-3 pb-2 text-xs leading-4 text-muted">{note}</p>}
+    <form className="composer border border-line-strong bg-surface px-2.5 pb-2.5 pt-2 focus-within:border-accent" aria-label="Compose a message" onSubmit={(event) => {
       event.preventDefault();
       submit();
     }}>
@@ -51,20 +211,89 @@ export default function Composer({ assistantName, sending, onSend }: ComposerPro
         }}
         placeholder={`Message ${assistantName}…`}
         aria-label="Message"
-        className="block max-h-[200px] w-full resize-none rounded-xl bg-transparent px-3 py-2 text-reading leading-relaxed placeholder:text-faint"
+        name="message"
+        autoComplete="off"
+        className="block max-h-[200px] w-full resize-none bg-transparent px-4 py-2.5 text-reading leading-[1.6] placeholder:text-faint"
       />
-      <div className="flex items-center justify-end gap-3 pt-1">
-        <p className="mr-auto hidden pl-3 text-xs text-faint sm:block">Shift + Enter adds a new line</p>
-        <button
-          type="submit"
-          disabled={!value.trim() || sending}
-          aria-label="Send message"
-          className="action-primary flex min-w-11 gap-1.5 px-3.5 text-sm font-medium items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
-        >
-          <ArrowUp size={16} />
-          Send
-        </button>
+      <div className="flex items-center gap-1 px-1">
+        <div className="flex items-center gap-1">
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".txt,.md,.json,.csv,.ts,.tsx,.js,.py,.pdf"
+            className="hidden"
+            aria-label="Attach files"
+            onChange={(e) => {
+              void addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Attach files"
+            title="Attach files"
+            className="min-w-11 rounded-full p-2.5 text-muted transition-colors hover:bg-raised hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Paperclip aria-hidden="true" size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={startListening}
+            aria-label={listening ? "Stop listening" : "Dictate with voice"}
+            title="Dictate with voice"
+            className={`min-w-11 rounded-full p-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              listening ? "bg-accent-soft text-accent" : "text-muted hover:bg-raised hover:text-ink"
+            }`}
+          >
+            <Mic aria-hidden="true" size={18} className={listening ? "animate-pulse" : undefined} />
+          </button>
+        </div>
+        <div className="flex rounded-full bg-raised p-1" role="group">
+          {(["20b", "120b"] as const).map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              onClick={() =>
+                onModelChange(choice === "120b" ? "openai/gpt-oss-120b" : "openai/gpt-oss-20b")
+              }
+              aria-pressed={modelLabel(model) === choice}
+              aria-label={`Use ${choice} model`}
+              className={`rounded-full px-3 py-1.5 font-mono text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                modelLabel(model) === choice ? "bg-accent text-on-accent" : "text-muted hover:text-ink"
+              }`}
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto">
+        {sending ? (
+          <button
+            type="button"
+            onClick={onStop}
+            aria-label="Stop reply"
+            title="Stop reply"
+            className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Square aria-hidden="true" size={13} />
+            Stop
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!value.trim() || sending}
+            aria-label="Send message"
+            className="action-primary flex min-w-12 gap-1.5 px-4 py-2.5 text-sm font-medium items-center justify-center rounded-full bg-accent text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+          >
+            <ArrowUp aria-hidden="true" size={16} />
+            Send
+          </button>
+        )}
+        </div>
       </div>
     </form>
+    </div>
   );
 }

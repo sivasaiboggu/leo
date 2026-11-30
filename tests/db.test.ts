@@ -12,6 +12,8 @@ import {
   listMemories,
   listMessages,
   openTestDb,
+  renameConversation,
+  searchConversations,
   setSetting,
   titleFromMessage,
 } from "../src/lib/db.ts";
@@ -58,6 +60,64 @@ test("settings fall back and round-trip", () => {
   assert.equal(getSetting(db, "assistant_name", "Leo"), "Nova");
   setSetting(db, "assistant_name", "Leo");
   assert.equal(getSetting(db, "assistant_name", "Nova"), "Leo");
+});
+
+test("renameConversation trims, caps, and rejects empty or missing", () => {
+  const db = openTestDb();
+  const conv = createConversation(db, "First chat");
+  assert.equal(renameConversation(db, conv.id, "  Renamed chat  "), true);
+  assert.equal(getConversation(db, conv.id)?.title, "Renamed chat");
+  assert.equal(renameConversation(db, conv.id, "x".repeat(150)), true);
+  assert.equal(getConversation(db, conv.id)?.title, "x".repeat(100));
+  assert.equal(renameConversation(db, conv.id, "   "), false);
+  assert.equal(renameConversation(db, "missing", "New"), false);
+  assert.equal(getConversation(db, conv.id)?.title, "x".repeat(100));
+});
+
+test("searchConversations finds title and message matches with snippets", () => {
+  const db = openTestDb();
+  const a = createConversation(db, "Grocery planning");
+  addMessage(db, a.id, "user", "Buy apples and milk for the week");
+  const b = createConversation(db, "Work notes");
+  addMessage(db, b.id, "user", "The quarterly report is due Friday");
+  createConversation(db, "Random");
+  addMessage(db, b.id, "assistant", "Nothing about groceries here");
+
+  assert.deepEqual(searchConversations(db, ""), []);
+  assert.deepEqual(searchConversations(db, "   "), []);
+
+  const title = searchConversations(db, "grocery");
+  assert.equal(title.length, 1);
+  assert.equal(title[0].conversation.id, a.id);
+  assert.equal(title[0].matchedIn, "title");
+  assert.equal(title[0].snippet, "Grocery planning");
+
+  const msg = searchConversations(db, "quarterly");
+  assert.equal(msg.length, 1);
+  assert.equal(msg[0].conversation.id, b.id);
+  assert.equal(msg[0].matchedIn, "message");
+  assert.match(msg[0].snippet, /quarterly report/);
+
+  // % and _ are literal, not wildcards.
+  assert.deepEqual(searchConversations(db, "%"), []);
+  assert.deepEqual(searchConversations(db, "_"), []);
+
+  // Results cap at 20.
+  for (let i = 0; i < 25; i++) {
+    const conv = createConversation(db, `Cap test ${i}`);
+    addMessage(db, conv.id, "user", "zebra");
+  }
+  assert.equal(searchConversations(db, "zebra").length, 20);
+});
+
+test("messages keep attachment names", () => {
+  const db = openTestDb();
+  const conv = createConversation(db, "With files");
+  const msg = addMessage(db, conv.id, "user", "What is in this?", [], ["notes.pdf", "data.csv"]);
+  assert.deepEqual(msg.attachments, ["notes.pdf", "data.csv"]);
+  assert.deepEqual(listMessages(db, conv.id)[0].attachments, ["notes.pdf", "data.csv"]);
+  const plain = addMessage(db, conv.id, "assistant", "Here it is");
+  assert.deepEqual(plain.attachments, []);
 });
 
 test("titleFromMessage cuts long titles at a word boundary", () => {

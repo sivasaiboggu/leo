@@ -6,16 +6,20 @@ It is a small app I built for myself, modelled on the way I like an assistant to
 
 ## What it does
 
-- Chat, with replies that stream in as they are written.
+- Chat, with replies that stream in as they are written. Stop a reply partway through with the stop button, and copy any reply with one click.
 - Memory: teach it facts about yourself ("I am from Gooty", "I study CS at IIIT Kottayam") and it recalls them in later chats when they fit the question. You can see every saved fact and delete any of them.
 - Tools: it searches the web through DuckDuckGo when a question needs current information, and it knows today's date and time.
-- Settings: change the assistant's name and tone (warm, balanced, concise).
+- Model choice: Groq gpt-oss-20b by default, or gpt-oss-120b for harder questions. Pick it in the header or in Settings; 120b is slower and uses up the free tier faster.
+- File attachments: attach text files or a PDF to a question and Leo reads them before answering. Files are read on your machine and sent to Groq only as part of the question.
+- Voice input: dictate a question with the microphone button, using your browser's own speech recognition.
+- Search and rename: search chats by title or by what was said in them (Ctrl+K or Cmd+K), and rename any chat. Ctrl+Shift+O (Cmd+Shift+O on a Mac) starts a new chat.
+- Settings: change the assistant's name and tone (warm, balanced, concise). Theme is light, dark, or system, which follows your device.
 - Export: download any conversation as a Markdown file.
 - Light and dark mode, and it works on a phone.
 
 ## What it is not
 
-Leo is not Meta's Muse, and it is not connected to any of your accounts. It cannot read your email, calendar, or files. It runs on your own machine, stores chats in a small database file on your machine, and talks to Groq's free tier for the actual replies. If Groq is down or your key is missing, chat stops and Leo tells you so, plainly. The free tier also allows about 8000 tokens a minute, so a few quick questions in a row can briefly hit the limit; Leo will say so, and the next question a minute later works.
+Leo is not Meta's Muse, and it is not connected to any of your accounts. It cannot read your email, calendar, or files. It runs on your own machine, stores chats in a small database file on your machine, and talks to Groq's free tier for the actual replies. If Groq is down or your key is missing, chat stops and Leo tells you so, plainly. The free tier also allows about 8000 tokens a minute, so a few questions in a row can briefly hit the limit; Leo will say so, and the next question a minute later works.
 
 ## Run it (under 5 minutes)
 
@@ -48,9 +52,10 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 
 - Next.js App Router, TypeScript strict, Tailwind CSS.
 - SQLite through Node's built-in `node:sqlite`. No extra database to install.
-- Chat runs through Groq's `openai/gpt-oss-20b`, server side only, streamed with a tool loop: the model can call `search_web` or `get_current_datetime`, Leo runs the tool, and the model answers with the result in hand.
+- Chat runs through Groq, server side only, streamed with a tool loop: the model can call `search_web` or `get_current_datetime`, Leo runs the tool, and the model answers with the result in hand. The model is `openai/gpt-oss-20b` by default; `openai/gpt-oss-120b` is a setting, and both are validated server side.
 - Memory recall is a small deterministic scorer: shared words plus a short concept map for questions like "where am I from?" No embeddings, no extra service.
-- Tests: `npm test` runs 30 unit tests covering memory recall, prompt assembly and tone, tool parsing, Groq streaming, and the database. `npm run build` must pass.
+- Attached PDFs are read with pdfjs-dist's legacy build and its worker, which Leo serves itself from public/pdf.worker.mjs (copied from the installed package on install), so nothing is fetched from a CDN. Attached text is capped at 20,000 characters per file and 60,000 per message.
+- Tests: `npm test` runs 41 unit tests covering memory recall, prompt assembly and tone, tool parsing, Groq streaming, the database, model and theme validation, conversation search and rename, and attachment caps and PDF reading. `npm run build` must pass.
 
 ## Decisions, in short
 
@@ -65,7 +70,7 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 ## Launch checklist
 
 - `.env` has a real `GROQ_API_KEY`
-- `npm test` green (30 tests)
+- `npm test` green (41 tests)
 - `npm run build` passes
 - `npm run dev`, and one real chat round trip works
 - Teach it one fact, start a new chat, ask about it, check it recalls
@@ -75,12 +80,8 @@ That is it. The first run creates a `data/leo.db` file for chats, memories, and 
 ## What is next (v2 ideas)
 
 - Embeddings for memory recall, so "where do I work?" finds "my internship is at Whispry" even when the words do not overlap.
-- Voice input and spoken replies.
+- Spoken replies.
 - Reminders and a daily brief.
-- File uploads: drop in a PDF and ask about it.
-- Model choice: Groq 120b for hard questions.
-- Keyboard shortcut to open a new chat.
-- Search across conversations.
 - Share a chat as a link.
 - A lock for shared machines.
-- Tests for the API routes themselves, not just the library code.
+- Tests for the API routes themselves, not only the library code.
