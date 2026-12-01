@@ -258,7 +258,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               disabled={readingFiles}
               aria-label="Attach files"
               title="Attach files"
-              className="min-w-11 rounded-(--radius-control) p-2.5 text-muted transition-colors hover:bg-raised hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-w-11 rounded-(--radius-control) p-2.5 text-muted transition-colors hover:bg-raised hover:text-ink"
             >
               <Paperclip aria-hidden="true" size={18} />
             </button>
@@ -267,7 +267,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               onClick={startListening}
               aria-label={listening ? "Stop dictation" : "Dictate with voice"}
               title={listening ? "Stop dictation" : "Dictate with voice"}
-              className={`min-w-11 rounded-(--radius-control) p-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`min-w-11 rounded-(--radius-control) p-2.5 transition-colors ${
                 listening ? "bg-accent-soft text-accent" : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >
@@ -294,7 +294,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               onClick={onStop}
               aria-label="Stop reply"
               title="Stop reply"
-              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong"
             >
               <Square aria-hidden="true" size={13} />
               Stop
@@ -304,7 +304,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               type="submit"
               disabled={!value.trim() || blocked || readingFiles}
               aria-label="Send message"
-              className="action-primary flex min-w-12 gap-1.5 px-4 py-2.5 text-sm font-medium items-center justify-center rounded-(--radius-control) bg-accent text-on-accent transition-colors hover:bg-accent-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"
+              className="action-primary flex min-w-12 gap-1.5 px-4 py-2.5 text-sm font-medium items-center justify-center rounded-(--radius-control) bg-accent text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-40"
             >
               <ArrowUp aria-hidden="true" size={16} />
               Send

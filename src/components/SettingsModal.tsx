@@ -145,7 +145,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           aria-describedby={nameError ? "settings-name-error" : undefined}
           name="assistant-name"
           autoComplete="off"
-          className="mt-1.5 w-full rounded-(--radius-control) border border-line-strong bg-paper px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="mt-1.5 w-full rounded-(--radius-control) border border-line-strong bg-paper px-4 py-2.5 text-sm focus:border-accent"
         />
 
         {nameError && <p id="settings-name-error" role="alert" className="mt-2 text-detail text-error">{nameError}</p>}

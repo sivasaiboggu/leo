@@ -87,10 +87,10 @@ const markdownComponents = {
     </div>
   ),
   th: ({ children }: { children?: React.ReactNode }) => (
-    <th className="border border-line bg-raised px-3 py-2 text-left font-semibold">{children}</th>
+    <th className="border border-line bg-raised px-3 py-3 text-left font-semibold">{children}</th>
   ),
   td: ({ children }: { children?: React.ReactNode }) => (
-    <td className="border border-line px-3 py-2 align-top">{children}</td>
+    <td className="border border-line px-3 py-3 align-top">{children}</td>
   ),
   hr: () => <hr className="my-4 border-line" />,
 };

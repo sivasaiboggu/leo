@@ -40,7 +40,7 @@ function friendlyErrorMessage(error: unknown): string {
     return `Groq returned an error: ${error.message}`;
   }
   if (error instanceof Error) return error.message;
-  return "Something went wrong while talking to Groq.";
+  return "Leo could not reach Groq. Check the connection and send the message again.";
 }
 
 export async function POST(req: NextRequest): Promise<Response> {

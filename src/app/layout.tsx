@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Sora } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
-const sora = Sora({
-  variable: "--font-sora",
+const sourceSans = Source_Sans_3({
+  variable: "--font-source-sans-3",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -22,7 +22,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("leo-theme
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sora.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

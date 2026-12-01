@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --leo-font-sans: var(--font-sora), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --leo-font-sans: var(--font-source-sans-3), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --leo-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   color-scheme: light;
@@ -15,18 +15,18 @@
   --leo-text-reading: 1rem;
   --leo-text-detail: 0.8125rem;
 
-  --leo-color-paper: #f7f8f8;
-  --leo-color-surface: #ffffff;
-  --leo-color-raised: #eef0f1;
-  --leo-color-ink: #202528;
-  --leo-color-muted: #555f64;
-  --leo-color-accent: #1f604b;
+  --leo-color-paper: #f6f2ea;
+  --leo-color-surface: #fffdf8;
+  --leo-color-raised: #ece5d8;
+  --leo-color-ink: #2c2620;
+  --leo-color-muted: #6f6355;
+  --leo-color-accent: #9f4a06;
   --leo-color-faint: var(--leo-color-muted);
   --leo-color-line: color-mix(in srgb, var(--leo-color-ink) 12%, var(--leo-color-surface));
   --leo-color-line-strong: color-mix(in srgb, var(--leo-color-ink) 28%, var(--leo-color-surface));
-  --leo-color-accent-strong: color-mix(in srgb, var(--leo-color-accent) 88%, var(--leo-color-ink));
+  --leo-color-accent-strong: #7c3a05;
   --leo-color-accent-soft: color-mix(in srgb, var(--leo-color-accent) 10%, var(--leo-color-surface));
-  --leo-color-on-accent: var(--leo-color-surface);
+  --leo-color-on-accent: #fffdf8;
   --leo-color-error: var(--leo-color-ink);
   --color-scrim: color-mix(in srgb, var(--leo-color-ink) 40%, transparent);
   --shadow-panel: 0 20px 64px color-mix(in srgb, var(--leo-color-ink) 18%, transparent);
@@ -55,13 +55,14 @@
 
 :root.dark {
   color-scheme: dark;
-  --leo-color-paper: #1b2023;
-  --leo-color-surface: #22282c;
-  --leo-color-raised: #292f33;
-  --leo-color-ink: #eef1f2;
-  --leo-color-muted: #aeb8bd;
-  --leo-color-accent: #92d2b7;
-  --leo-color-on-accent: var(--leo-color-paper);
+  --leo-color-paper: #211c16;
+  --leo-color-surface: #2a231b;
+  --leo-color-raised: #372e22;
+  --leo-color-ink: #f2ebdf;
+  --leo-color-muted: #b3a58f;
+  --leo-color-accent: #e3a94f;
+  --leo-color-accent-strong: #e5b160;
+  --leo-color-on-accent: #211c16;
   --color-scrim: color-mix(in srgb, var(--leo-color-paper) 75%, transparent);
   --shadow-panel: 0 20px 64px color-mix(in srgb, var(--leo-color-paper) 50%, transparent);
 }
@@ -125,12 +126,16 @@ button, .icon-action, input:not([type="radio"]), textarea, select {
   place-items: center;
   border-radius: var(--radius-control);
   color: var(--leo-color-muted);
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
 .icon-action:hover {
   background-color: var(--leo-color-raised);
   color: var(--leo-color-ink);
+}
+
+button {
+  transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 
 button:not(:disabled):active { transform: scale(0.96); }
@@ -145,12 +150,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .transition-colors {
-  transition-property: color, background-color, border-color, text-decoration-color;
+  transition-property: color, background-color, border-color, text-decoration-color, transform;
   transition-duration: 140ms;
   transition-timing-function: var(--ease-out);
 }
 
-dialog::backdrop { background-color: var(--color-scrim); }
+dialog::backdrop {
+  background-color: var(--color-scrim);
+  transition: opacity 200ms var(--ease-out);
+}
 
 .overlay {
   position: fixed;
@@ -158,6 +166,31 @@ dialog::backdrop { background-color: var(--color-scrim); }
   background: var(--leo-color-surface);
   box-shadow: var(--shadow-panel);
   overscroll-behavior: contain;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.sidebar-dialog,
+.memory-dialog {
+  transition-duration: 240ms;
+}
+
+/* Dialogs and drawers enter from their resting state: the settings
+   dialog fades in from a touch smaller, the side panels slide in from
+   the edge they belong to. */
+@starting-style {
+  dialog::backdrop {
+    opacity: 0;
+  }
+  .settings-dialog {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  .sidebar-dialog {
+    transform: translateX(-100%);
+  }
+  .memory-dialog {
+    transform: translateX(100%);
+  }
 }
 
 .settings-dialog {
@@ -271,6 +304,26 @@ button:not(:disabled):active:focus-visible { transform: none; }
   flex-direction: column;
   justify-content: center;
   padding-block: 2rem;
+  animation: welcome-in 240ms var(--ease-out);
+}
+
+/* One calm fade when the welcome screen appears. It runs once per visit
+   to a new chat, and never again while the screen stays up. */
+@keyframes welcome-in {
+  from { opacity: 0; }
+}
+
+/* Only the newest message animates in, sliding 6px up as it lands.
+   Older messages never re-animate. */
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.message-enter {
+  animation: message-in 220ms var(--ease-out);
 }
 
 .welcome-prompts {
@@ -290,6 +343,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   border-radius: var(--radius-control);
   color: var(--leo-color-muted);
   font-size: var(--leo-text-detail);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 
 .welcome-prompt:hover {
@@ -310,6 +364,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   position: relative;
   border-radius: var(--radius-control);
   color: var(--leo-color-muted);
+  transition: background-color 140ms var(--ease-out);
 }
 
 .model-field:hover { background: var(--leo-color-raised); }
@@ -382,6 +437,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   border-radius: var(--radius-control);
   font-size: var(--leo-text-detail);
   cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 
 .preference-option:hover { background: var(--leo-color-raised); }

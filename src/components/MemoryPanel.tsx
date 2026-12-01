@@ -81,7 +81,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
               maxLength={500}
               name="memory-fact"
               autoComplete="off"
-              className="min-w-32 flex-1 rounded-(--radius-control) border border-line-strong bg-paper px-4 py-3 text-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="min-w-32 flex-1 rounded-(--radius-control) border border-line-strong bg-paper px-4 py-3 text-sm placeholder:text-faint focus:border-accent"
             />
             <button
               type="submit"

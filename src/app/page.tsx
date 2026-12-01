@@ -75,6 +75,7 @@ export default function Home() {
   const [rejectedMessage, setRejectedMessage] = useState<{ text: string; attachments: AttachmentInput[] } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [animatedId, setAnimatedId] = useState<string | null>(null);
   const [memories, setMemories] = useState<Memory[]>([]);
   const [settings, setSettings] = useState<AssistantSettings>({
     assistantName: "Leo",
@@ -99,6 +100,7 @@ export default function Home() {
     () => "light",
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevMessageCount = useRef(0);
   const sendingRef = useRef(false);
   const chatRequest = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -168,6 +170,15 @@ export default function Home() {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, sending]);
+
+  // Only the newest message animates in. The count check means a reply
+  // that finishes streaming keeps its place without animating again.
+  useEffect(() => {
+    if (messages.length > prevMessageCount.current) {
+      setAnimatedId(messages[messages.length - 1]?.id ?? null);
+    }
+    prevMessageCount.current = messages.length;
+  }, [messages]);
 
   useEffect(() => {
     const color = getComputedStyle(document.documentElement).getPropertyValue("--leo-color-paper").trim();
@@ -636,7 +647,7 @@ export default function Home() {
             </div>
           ) : messages.length === 0 ? (
             <div className="chat-measure chat-welcome">
-              <h2 className="wrap-anywhere text-display font-semibold tracking-[-0.055em]">
+              <h2 className="wrap-anywhere text-display font-semibold tracking-[-0.02em]">
                 What’s on your mind?
               </h2>
               <p className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
@@ -660,14 +671,15 @@ export default function Home() {
           ) : (
             <div className="transcript chat-measure space-y-8 py-8 sm:space-y-12 sm:py-12">
               {messages.map((message) => (
-                <MessageItem
-                  key={message.id}
-                  message={message}
-                  assistantName={settings.assistantName}
-                  memoryById={memoryById}
-                  streaming={message.id === "pending"}
-                  toolStatus={message.id === "pending" ? toolStatus : null}
-                />
+                <div key={message.id} className={message.id === animatedId ? "message-enter" : undefined}>
+                  <MessageItem
+                    message={message}
+                    assistantName={settings.assistantName}
+                    memoryById={memoryById}
+                    streaming={message.id === "pending"}
+                    toolStatus={message.id === "pending" ? toolStatus : null}
+                  />
+                </div>
               ))}
             </div>
           )}

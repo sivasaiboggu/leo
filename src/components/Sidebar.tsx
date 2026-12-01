@@ -180,7 +180,7 @@ export default function Sidebar({
           type="button"
           onClick={onNew}
           disabled={sending}
-          className="action-primary flex w-full items-center justify-start gap-2 rounded-(--radius-control) border border-line-strong bg-surface px-3 text-sm font-medium text-accent transition-colors hover:bg-accent-soft disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="action-primary flex w-full items-center justify-start gap-2 rounded-(--radius-control) bg-accent px-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
         >
           <Plus aria-hidden="true" size={16} strokeWidth={2.5} />
           New chat
@@ -188,7 +188,7 @@ export default function Sidebar({
       </div>
 
       <div className="px-4 pt-4">
-        <div className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-raised px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+        <div className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-raised px-3 focus-within:border-accent">
           <Search aria-hidden="true" size={15} className="shrink-0 text-faint" />
           <input
             ref={searchRef}
@@ -201,7 +201,7 @@ export default function Sidebar({
             aria-label="Search chats"
             name="search"
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
+            className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-faint"
           />
         </div>
       </div>
@@ -247,7 +247,7 @@ export default function Sidebar({
                         aria-label="Rename chat"
                         name="rename"
                         autoComplete="off"
-                        className="w-full rounded-(--radius-small) bg-paper px-3 py-2.5 text-sm font-medium leading-5 outline-none ring-2 ring-accent/40"
+                        className="w-full rounded-(--radius-small) bg-paper px-3 py-2.5 text-sm font-medium leading-5 ring-2 ring-accent/40"
                       />
                       {savingRename === conv.id && <p role="status" className="px-2 py-1 text-detail text-muted">Renaming chat…</p>}
                       {renameError === conv.id && (
@@ -265,7 +265,7 @@ export default function Sidebar({
                         onClick={() => onSelect(conv.id)}
                         aria-current={activeId === conv.id ? "true" : undefined}
                         disabled={sending}
-                        className={`w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        className={`w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors ${
                           activeId === conv.id ? "text-accent" : "text-ink hover:text-accent"
                         }`}
                       >
@@ -322,7 +322,7 @@ export default function Sidebar({
                         type="button"
                         onClick={() => onSelect(result.conversation.id)}
                         disabled={sending}
-                        className="w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors hover:text-accent"
                       >
                         <span className="block truncate text-sm font-medium leading-5" title={result.conversation.title}>
                           {result.conversation.title}
@@ -344,7 +344,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenMemory}
-          className="flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Brain aria-hidden="true" size={16} className="text-muted" />
           Memory
@@ -355,7 +355,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenSettings}
-          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Settings aria-hidden="true" size={16} className="text-muted" />
           Settings
@@ -363,7 +363,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onCycleTheme}
-          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           {theme === "dark" ? (
             <Sun aria-hidden="true" size={16} className="text-muted" />
