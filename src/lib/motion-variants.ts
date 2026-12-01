@@ -58,6 +58,6 @@ export const dotsContainerVariants: Variants = {
 export const dotVariants: Variants = {
   thinking: {
     opacity: [0.25, 1, 0.25],
-    transition: { duration: 1.2, repeat: Infinity, ease: "easeInOut" },
+    transition: { duration: 1.2, repeat: Infinity, ease: EASE_OUT },
   },
 };

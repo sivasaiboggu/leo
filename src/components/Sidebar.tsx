@@ -264,7 +264,7 @@ export default function Sidebar({
                         aria-current={activeId === conv.id ? "true" : undefined}
                         disabled={sending}
                         className={`w-full rounded-(--radius-small) px-3 py-3 text-left transition-colors ${
-                          activeId === conv.id ? "text-accent-strong" : "text-ink hover:text-accent"
+                          activeId === conv.id ? "text-accent-strong" : "text-ink hover:bg-raised"
                         }`}
                       >
                         <span className="block truncate pr-24 text-sm font-medium leading-5" title={conv.title}>{conv.title}</span>
@@ -320,7 +320,7 @@ export default function Sidebar({
                         type="button"
                         onClick={() => onSelect(result.conversation.id)}
                         disabled={sending}
-                        className="w-full rounded-(--radius-small) px-3 py-3 text-left transition-colors hover:text-accent"
+                        className="w-full rounded-(--radius-small) px-3 py-3 text-left transition-colors hover:bg-raised"
                       >
                         <span className="block truncate text-sm font-medium leading-5" title={result.conversation.title}>
                           {result.conversation.title}
@@ -342,7 +342,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenMemory}
-          className="flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="flex w-full items-center gap-2 rounded-(--radius-small) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Brain aria-hidden="true" size={16} className="text-muted" />
           Memory
@@ -353,7 +353,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenSettings}
-          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-small) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Settings aria-hidden="true" size={16} className="text-muted" />
           Settings
@@ -361,7 +361,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onCycleTheme}
-          className="mt-0.5 flex w-full items-center gap-2.5 rounded-(--radius-small) px-2.5 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-small) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           {theme === "dark" ? (
             <Sun aria-hidden="true" size={16} className="text-muted" />
@@ -370,7 +370,7 @@ export default function Sidebar({
           )}
           {themeLabel}
         </button>
-        <p className="px-2.5 pt-2 text-xs leading-4 text-faint">
+        <p className="px-3 pt-2 text-xs leading-4 text-faint">
           Your chats stay on this machine.
         </p>
       </div>

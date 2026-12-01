@@ -38,7 +38,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: Segmen
   const selected = options.find((option) => option.value === value);
   return (
     <fieldset className="mt-6 min-w-0">
-      <legend className="text-detail font-semibold">{label}</legend>
+      <legend className="text-detail font-medium">{label}</legend>
       <div className="preference-options mt-2">
         {options.map((option) => (
           <label key={option.value} className="preference-option">
@@ -114,7 +114,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
       }}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="settings-title" className="text-2xl font-semibold">Settings</h2>
+            <h2 id="settings-title" className="text-2xl font-medium">Settings</h2>
             <p className="mt-0.5 text-[13px] leading-5 text-muted">
               Changes apply from the next reply.
             </p>
@@ -129,7 +129,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           </button>
         </div>
 
-        <label htmlFor="assistant-name" className="mt-6 block text-detail font-semibold leading-5 text-muted">
+        <label htmlFor="assistant-name" className="mt-6 block text-detail font-medium leading-5 text-muted">
           Assistant name
         </label>
         <input

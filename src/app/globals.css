@@ -30,6 +30,7 @@
   --leo-color-line-strong: #D8D0BC;
   --leo-color-accent-strong: #8A4A0E;
   --leo-color-accent-soft: color-mix(in srgb, var(--leo-color-accent) 10%, var(--leo-color-surface));
+  --leo-color-lamplight: #E0A458;
   --leo-color-on-accent: #FDFCF8;
   --leo-color-error: var(--leo-color-ink);
   --color-scrim: color-mix(in srgb, var(--leo-color-ink) 40%, transparent);
@@ -82,6 +83,7 @@
   --leo-color-faint: var(--leo-color-faint-dark);
   --leo-color-accent: var(--leo-color-accent-dark);
   --leo-color-accent-strong: var(--leo-color-accent-strong-dark);
+  --leo-color-lamplight: #E5B160;
   --leo-color-line: var(--leo-color-line-dark);
   --leo-color-line-strong: var(--leo-color-line-strong-dark);
   --leo-color-on-accent: var(--leo-color-on-accent-dark);
@@ -368,6 +370,41 @@ button:not(:disabled):active:focus-visible { transform: none; }
   }
 }
 
+/* The lamplight rule: a short amber rule under the welcome headline,
+   with one slow drift of warm light along it. The drift runs once when
+   the welcome screen mounts, then settles into stillness: it is a
+   one-shot animation, never a loop. The highlight is decorative only,
+   so no text sits on it. Reduced motion turns it off through the
+   global reduced-motion rule in this sheet. */
+.lamplight-rule {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.lamplight-drift {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 0.75rem;
+  background: var(--leo-color-lamplight);
+  animation: lamplight-drift 1200ms var(--ease-out) forwards;
+}
+
+@keyframes lamplight-drift {
+  from {
+    transform: translateX(-14px);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+
 .message-enter {
   animation: message-in 220ms var(--ease-out);
 }
@@ -477,11 +514,11 @@ button:not(:disabled):active:focus-visible { transform: none; }
 .reply-layout {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.875rem;
+  gap: 0.75rem;
 }
 
 @media (max-width: 639px) {
-  .reply-layout { gap: 0.625rem; }
+  .reply-layout { gap: 0.5rem; }
 }
 
 .preference-options {
@@ -494,7 +531,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   display: grid;
   place-items: center;
   min-block-size: 44px;
-  padding-inline: 0.875rem;
+  padding-inline: 0.75rem;
   border: 1px solid var(--leo-color-line-strong);
   border-radius: var(--radius-control);
   font-size: var(--leo-text-detail);

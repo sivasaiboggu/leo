@@ -266,6 +266,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               type="button"
               onClick={startListening}
               aria-label={listening ? "Stop dictation" : "Dictate with voice"}
+              aria-pressed={listening}
               title={listening ? "Stop dictation" : "Dictate with voice"}
               className={`min-w-11 rounded-(--radius-control) p-2.5 transition-colors ${
                 listening ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-raised hover:text-ink"

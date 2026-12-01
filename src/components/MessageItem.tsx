@@ -147,7 +147,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
       </span>
       <div className="min-w-0 flex-1">
         <p className="mb-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="wrap-anywhere text-detail font-semibold leading-5 text-ink">{assistantName}</span>
+          <span className="wrap-anywhere text-detail font-medium leading-5 text-ink">{assistantName}</span>
           <time dateTime={new Date(message.createdAt).toISOString()} className="text-xs leading-4 text-faint tabular-nums">
             {formatTime(message.createdAt)}
           </time>

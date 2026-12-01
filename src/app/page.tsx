@@ -585,7 +585,7 @@ export default function Home() {
           >
             <PanelLeft aria-hidden="true" size={16} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-6" title={activeConversation?.title ?? "New chat"}>
+          <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium leading-6" title={activeConversation?.title ?? "New chat"}>
             {activeConversation?.title ?? (activeId ? "Chat" : "New chat")}
           </h1>
           {activeId && (
@@ -661,8 +661,10 @@ export default function Home() {
               <h2 className="wrap-anywhere text-display font-medium tracking-[-0.02em]">
                 What’s on your mind?
               </h2>
-              <div aria-hidden="true" className="mt-5 h-0.5 w-8 bg-accent" />
-              <p className="mt-5 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
+              <div aria-hidden="true" className="lamplight-rule mt-4 h-0.5 w-8 bg-accent">
+                <span className="lamplight-drift" />
+              </div>
+              <p className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
                 Write to {settings.assistantName}, look something up, or share a fact to remember.
               </p>
               <div className="welcome-prompts">

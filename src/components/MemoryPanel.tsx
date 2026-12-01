@@ -42,7 +42,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between px-6 pb-4 pt-6">
           <div>
-            <h2 id="memory-title" className="text-2xl font-semibold">
+            <h2 id="memory-title" className="text-2xl font-medium">
               Memory
             </h2>
             <p className="mt-1 text-[13px] leading-5 text-muted">
