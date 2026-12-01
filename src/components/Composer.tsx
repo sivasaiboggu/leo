@@ -232,7 +232,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               submit();
             }
           }}
-          placeholder={`Message ${assistantName}…`}
+          placeholder={`Write to ${assistantName}…`}
           aria-label="Message"
           name="message"
           autoComplete="off"
@@ -268,7 +268,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               aria-label={listening ? "Stop dictation" : "Dictate with voice"}
               title={listening ? "Stop dictation" : "Dictate with voice"}
               className={`min-w-11 rounded-(--radius-control) p-2.5 transition-colors ${
-                listening ? "bg-accent-soft text-accent" : "text-muted hover:bg-raised hover:text-ink"
+                listening ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >
               <Mic aria-hidden="true" size={18} />

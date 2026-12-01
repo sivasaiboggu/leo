@@ -29,18 +29,18 @@ function sse(data: unknown): string {
 function friendlyErrorMessage(error: unknown): string {
   if (error instanceof GroqError) {
     if (error.status === 401) {
-      return "The Groq API key looks wrong or missing. Check GROQ_API_KEY and restart Leo.";
+      return "The API key looks wrong or missing. Check GROQ_API_KEY and restart Leo.";
     }
     if (error.status === 429) {
-      return "Groq's free tier is busy right now. Wait a minute and try again.";
+      return "Leo is busy right now. Wait a minute and try again.";
     }
     if (error.message.toLowerCase().includes("tool")) {
       return "Leo tried to look something up and got stuck. Try rephrasing the question.";
     }
-    return `Groq returned an error: ${error.message}`;
+    return "Leo could not finish that reply. Try sending your message again.";
   }
   if (error instanceof Error) return error.message;
-  return "Leo could not reach Groq. Check the connection and send the message again.";
+  return "Leo could not be reached. Check the connection and send the message again.";
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       {
         error: "missing_key",
         message:
-          "Chat needs a Groq API key. Add GROQ_API_KEY to your .env file and restart Leo. A free key takes a minute at console.groq.com.",
+          "Chat needs an API key. Add GROQ_API_KEY to your .env file and restart Leo. A free key takes a minute at console.groq.com.",
       },
       { status: 503 },
     );

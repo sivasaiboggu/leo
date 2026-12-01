@@ -46,7 +46,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
               Memory
             </h2>
             <p className="mt-1 text-[13px] leading-5 text-muted">
-              Leo uses saved facts when they help answer your question.
+              Leo remembers what you tell it, and uses it when it helps answer.
             </p>
             <p className="mt-1.5 text-xs leading-4 text-faint tabular-nums">
               {new Intl.NumberFormat("en").format(memories.length)} {memories.length === 1 ? "fact" : "facts"} saved

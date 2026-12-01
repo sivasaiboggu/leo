@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUp, Download, PanelLeft, Trash2, X } from "lucide-react";
+import { viewVariants, welcomeVariants } from "@/lib/motion-variants";
 import Sidebar from "@/components/Sidebar";
 import MessageItem from "@/components/MessageItem";
 import Composer from "@/components/Composer";
@@ -50,7 +52,7 @@ function subscribeToThemeChange(onChange: () => void): () => void {
 
 const SUGGESTIONS = [
   "What do you remember about me?",
-  "Search the web for the latest AI news",
+  "Look up the latest news for me",
   "What day is it today?",
 ];
 
@@ -406,13 +408,13 @@ export default function Home() {
               );
               setToolStatus(null);
               if (!partial) continue;
-              if (parsed.message?.startsWith("The Groq API key")) {
+              if (parsed.message?.startsWith("The API key")) {
                 setKeyMissing(true);
               } else {
                 if (isRateLimit(parsed.status)) setRejectedMessage({ text: clean, attachments });
                 setErrorBanner(
                   isRateLimit(parsed.status)
-                    ? "Groq is busy. Wait a moment before sending another message."
+                    ? "Leo is busy right now. Wait a moment before sending another message."
                     : "Leo couldn’t finish the reply. You can send another message below.",
                 );
               }
@@ -536,7 +538,6 @@ export default function Home() {
       memoryCount={memories.length}
       theme={theme}
       themePref={themePref}
-      model={settings.model}
       searchRef={onClose ? drawerSearchRef : searchRef}
       sending={sending}
       loading={historyState === "loading"}
@@ -557,6 +558,7 @@ export default function Home() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="leo-shell">
       <a
         href="#main"
@@ -616,7 +618,7 @@ export default function Home() {
             <div className="min-w-0 flex-1 rounded-(--radius-control) border border-line bg-surface px-4 py-3 text-sm leading-[1.6]">
               <p role="alert" className="text-error">
                 {keyMissing ? (
-                  <>Add <code className="font-mono">GROQ_API_KEY</code> to your <code className="font-mono">.env</code> file and restart Leo. <a className="underline" href="https://console.groq.com/">Get a Groq key</a>.</>
+                  <>Add <code className="font-mono">GROQ_API_KEY</code> to your <code className="font-mono">.env</code> file and restart Leo. <a className="underline" href="https://console.groq.com/">Get a key</a>.</>
                 ) : errorBanner}
               </p>
               {!keyMissing && rejectedMessage && (
@@ -645,13 +647,22 @@ export default function Home() {
                 </>
               )}
             </div>
-          ) : messages.length === 0 ? (
-            <div className="chat-measure chat-welcome">
+          ) : (
+            <AnimatePresence mode="wait">
+              {messages.length === 0 ? (
+              <motion.div
+                key="welcome"
+                className="chat-measure chat-welcome"
+                variants={welcomeVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
               <h2 className="wrap-anywhere text-display font-semibold tracking-[-0.02em]">
                 What’s on your mind?
               </h2>
               <p className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
-                Ask {settings.assistantName} a question, look something up, or share a fact to remember.
+                Write to {settings.assistantName}, look something up, or share a fact to remember.
               </p>
               <div className="welcome-prompts">
                 {SUGGESTIONS.map((suggestion) => (
@@ -667,9 +678,16 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-            </div>
-          ) : (
-            <div className="transcript chat-measure space-y-8 py-8 sm:space-y-12 sm:py-12">
+              </motion.div>
+              ) : (
+              <motion.div
+                key={activeId ?? "new"}
+                className="transcript chat-measure space-y-8 py-8 sm:space-y-12 sm:py-12"
+                variants={viewVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
               {messages.map((message) => (
                 <div key={message.id} className={message.id === animatedId ? "message-enter" : undefined}>
                   <MessageItem
@@ -681,7 +699,9 @@ export default function Home() {
                   />
                 </div>
               ))}
-            </div>
+              </motion.div>
+              )}
+            </AnimatePresence>
           )}
         </div>
 
@@ -725,5 +745,6 @@ export default function Home() {
         />
       )}
     </div>
+    </MotionConfig>
   );
 }

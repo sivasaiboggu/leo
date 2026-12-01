@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Brain, Moon, Pencil, Plus, Search, Settings, Sun, Trash2, X } from "lucide-react";
-import { modelLabel, type ModelId, type ThemePreference } from "@/lib/models";
+import type { ThemePreference } from "@/lib/models";
 import type { Conversation } from "@/lib/types";
 
 interface SidebarProps {
@@ -13,7 +13,6 @@ interface SidebarProps {
   memoryCount: number;
   theme: "light" | "dark";
   themePref: ThemePreference;
-  model: ModelId;
   searchRef: RefObject<HTMLInputElement | null>;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -56,7 +55,6 @@ export default function Sidebar({
   memoryCount,
   theme,
   themePref,
-  model,
   searchRef,
   onSelect,
   onNew,
@@ -162,7 +160,7 @@ export default function Sidebar({
   return (
     <div className="flex h-full w-full flex-col bg-paper">
       <div className="flex items-center gap-3 px-5 pt-5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-(--radius-control) bg-accent-soft text-sm font-semibold text-accent">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-(--radius-control) bg-accent-soft text-sm font-semibold text-accent-strong">
           {assistantName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
@@ -201,7 +199,7 @@ export default function Sidebar({
             aria-label="Search chats"
             name="search"
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-faint"
+            className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted"
           />
         </div>
       </div>
@@ -266,7 +264,7 @@ export default function Sidebar({
                         aria-current={activeId === conv.id ? "true" : undefined}
                         disabled={sending}
                         className={`w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors ${
-                          activeId === conv.id ? "text-accent" : "text-ink hover:text-accent"
+                          activeId === conv.id ? "text-accent-strong" : "text-ink hover:text-accent"
                         }`}
                       >
                         <span className="block truncate pr-24 text-sm font-medium leading-5" title={conv.title}>{conv.title}</span>
@@ -373,7 +371,7 @@ export default function Sidebar({
           {themeLabel}
         </button>
         <p className="px-2.5 pt-2 text-xs leading-4 text-faint">
-          Runs on Groq gpt-oss-{modelLabel(model)}, free tier. Your chats stay on this machine.
+          Your chats stay on this machine.
         </p>
       </div>
     </div>

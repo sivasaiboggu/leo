@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy } from "lucide-react";
+import { dotVariants, dotsContainerVariants } from "@/lib/motion-variants";
 import type { Message } from "@/lib/types";
 
 function formatTime(timestamp: number): string {
@@ -140,7 +142,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
 
   return (
     <div className="reply-layout">
-      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-(--radius-small) bg-accent-soft text-[13px] font-semibold text-accent">
+      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-(--radius-small) bg-accent-soft text-[13px] font-semibold text-accent-strong">
         {assistantName.charAt(0).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">
@@ -156,8 +158,25 @@ export default function MessageItem({ message, assistantName, memoryById, stream
               {message.content}
             </ReactMarkdown>
           ) : (
-            <span role={streaming ? "status" : undefined} className="inline-flex items-center gap-2 text-muted">
-              {streaming ? toolStatus ?? "Thinking…" : "No reply."}
+            <span role={streaming ? "status" : undefined} className="inline-flex items-center gap-2.5 text-muted">
+              {streaming ? (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    className="thinking-dots"
+                    variants={dotsContainerVariants}
+                    initial="thinking"
+                    animate="thinking"
+                  >
+                    <motion.span variants={dotVariants} />
+                    <motion.span variants={dotVariants} />
+                    <motion.span variants={dotVariants} />
+                  </motion.span>
+                  {toolStatus ?? "Thinking…"}
+                </>
+              ) : (
+                "No reply."
+              )}
             </span>
           )}
           {streaming && message.content && (
@@ -170,7 +189,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
             {remembered.map((fact, i) => (
               <span
                 key={`${fact}-${i}`}
-                className="max-w-full wrap-anywhere rounded-(--radius-control) bg-accent-soft px-2.5 py-1 text-xs text-accent"
+                className="max-w-full wrap-anywhere rounded-(--radius-control) bg-accent-soft px-2.5 py-1 text-xs text-accent-strong"
                 title={fact}
               >
                 {fact}
