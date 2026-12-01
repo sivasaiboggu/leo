@@ -40,7 +40,7 @@ function CodeBlock({ children }: { children?: React.ReactNode }) {
           onClick={copy}
           className="flex shrink-0 items-center gap-1.5 rounded-(--radius-small) px-2 text-xs text-ink hover:bg-surface"
         >
-          {copyStatus === "copied" ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
+          {copyStatus === "copied" ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}
           Copy code
         </button>
       </div>
@@ -204,7 +204,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
               onClick={copyReply}
               className="flex items-center gap-1.5 rounded-(--radius-small) px-2 text-xs text-muted hover:bg-raised hover:text-ink"
             >
-              {copyStatus === "copied" ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
+              {copyStatus === "copied" ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}
               Copy reply
             </button>
             <span role="status" className="text-xs text-muted">

@@ -3,16 +3,15 @@ import type { Variants } from "framer-motion";
 /**
  * Motion variants for Leo, one set for the whole product.
  *
- * Personality is Corporate, calm: one signature ease-out curve for
- * entrances, a short accelerate curve for exits, three durations
- * (120ms press, 220ms content, 300ms dialogs). Entrances run 30 to
- * 50 percent longer than exits. Only opacity and transform move.
+ * Personality is Corporate, calm: one ease-out curve for everything
+ * (unslop token), three durations (120ms press, 220ms newest message,
+ * 300ms entrances and dialogs, 200ms exits). Only opacity and
+ * transform move.
  * Reduced motion is handled by MotionConfig in the page, which reads
  * the operating system setting.
  */
 
-export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
-export const EASE_EXIT: [number, number, number, number] = [0.3, 0, 1, 1];
+export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /** A new message fades in as it lands. Only the newest one animates. */
 export const messageVariants: Variants = {
@@ -29,11 +28,11 @@ export const welcomeVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.24, ease: EASE_OUT },
+    transition: { duration: 0.3, ease: EASE_OUT },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.2, ease: EASE_EXIT },
+    transition: { duration: 0.2, ease: EASE_OUT },
   },
 };
 
@@ -42,11 +41,11 @@ export const viewVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.2, ease: EASE_OUT },
+    transition: { duration: 0.3, ease: EASE_OUT },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.2, ease: EASE_EXIT },
+    transition: { duration: 0.2, ease: EASE_OUT },
   },
 };
 

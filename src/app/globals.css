@@ -10,8 +10,7 @@
   --leo-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   color-scheme: light;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-small: 0.5rem;
   --radius-control: 0.75rem;
   --radius-panel: 1.25rem;
@@ -161,9 +160,8 @@ button {
   transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 
-button:not(:disabled):active { transform: scale(0.96); }
+button:not(:disabled):active { transform: scale(0.97); }
 button svg, .icon-action svg { stroke-width: 1.5; }
-.action-primary svg { stroke-width: 2; }
 
 h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
@@ -197,11 +195,11 @@ dialog::backdrop {
   transition-duration: 300ms;
 }
 
-/* Closing mirrors opening but runs shorter and accelerates away:
-   entrances are 30 to 50 percent longer than exits. */
+/* Closing mirrors opening but runs shorter: entrances run 300ms,
+   exits run 200ms, both on the one ease-out curve. */
 .overlay-closing {
   transition-duration: 200ms;
-  transition-timing-function: var(--ease-exit);
+  transition-timing-function: var(--ease-out);
 }
 
 .overlay-closing.sidebar-dialog {
@@ -343,7 +341,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-block-size: 4.25rem;
+  min-block-size: 4rem;
   padding-inline: clamp(1rem, 3vw, 2.5rem);
   border-block-end: 1px solid var(--leo-color-line);
 }
@@ -418,7 +416,6 @@ button:not(:disabled):active:focus-visible { transform: none; }
 
 .welcome-prompt svg {
   flex: none;
-  color: var(--leo-color-accent);
 }
 
 .composer-dock {

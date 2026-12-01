@@ -159,7 +159,7 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full w-full flex-col bg-paper">
-      <div className="flex items-center gap-3 px-5 pt-5">
+      <div className="flex items-center gap-3 px-4 pt-5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-(--radius-control) bg-accent-soft text-sm font-semibold text-accent-strong">
           {assistantName.charAt(0).toUpperCase()}
         </span>
@@ -168,7 +168,7 @@ export default function Sidebar({
         </div>
         {onClose && (
           <button type="button" className="icon-action ml-auto" aria-label="Close chats" onClick={onClose}>
-            <X aria-hidden="true" size={18} />
+            <X aria-hidden="true" size={16} />
           </button>
         )}
       </div>
@@ -178,16 +178,16 @@ export default function Sidebar({
           type="button"
           onClick={onNew}
           disabled={sending}
-          className="action-primary flex w-full items-center justify-start gap-2 rounded-(--radius-control) bg-accent px-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
+          className="flex w-full items-center justify-start gap-2 rounded-(--radius-control) bg-raised px-3 text-sm font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent-strong disabled:text-muted"
         >
-          <Plus aria-hidden="true" size={16} strokeWidth={2.5} />
+          <Plus aria-hidden="true" size={16} className="text-accent-strong" />
           New chat
         </button>
       </div>
 
       <div className="px-4 pt-4">
         <div className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-raised px-3 focus-within:border-accent">
-          <Search aria-hidden="true" size={15} className="shrink-0 text-faint" />
+          <Search aria-hidden="true" size={16} className="shrink-0 text-faint" />
           <input
             ref={searchRef}
             value={query}
@@ -195,7 +195,7 @@ export default function Sidebar({
               if (e.target.value.trim() !== cleanQuery) setMessageSearch(null);
               setQuery(e.target.value);
             }}
-            placeholder="Search chats…"
+            placeholder="Search chats"
             aria-label="Search chats"
             name="search"
             autoComplete="off"
@@ -204,7 +204,7 @@ export default function Sidebar({
         </div>
       </div>
 
-      <nav aria-label="Chat history" className="mt-5 min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+      <nav aria-label="Chat history" className="mt-4 min-h-0 flex-1 overflow-y-auto px-4 pb-2">
         {loading ? (
           <p role="status" className="px-2 text-detail text-muted">Loading chats…</p>
         ) : loadError ? (
@@ -245,7 +245,7 @@ export default function Sidebar({
                         aria-label="Rename chat"
                         name="rename"
                         autoComplete="off"
-                        className="w-full rounded-(--radius-small) bg-paper px-3 py-2.5 text-sm font-medium leading-5 ring-2 ring-accent/40"
+                        className="w-full rounded-(--radius-small) bg-paper px-3 py-3 text-sm font-medium leading-5 ring-2 ring-accent/40"
                       />
                       {savingRename === conv.id && <p role="status" className="px-2 py-1 text-detail text-muted">Renaming chat…</p>}
                       {renameError === conv.id && (
@@ -263,7 +263,7 @@ export default function Sidebar({
                         onClick={() => onSelect(conv.id)}
                         aria-current={activeId === conv.id ? "true" : undefined}
                         disabled={sending}
-                        className={`w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors ${
+                        className={`w-full rounded-(--radius-small) px-3 py-3 text-left transition-colors ${
                           activeId === conv.id ? "text-accent-strong" : "text-ink hover:text-accent"
                         }`}
                       >
@@ -284,7 +284,7 @@ export default function Sidebar({
                           onClick={() => startRename(conv)}
                           className="rounded-(--radius-small) p-1.5 text-faint transition-colors hover:bg-surface hover:text-ink"
                         >
-                          <Pencil aria-hidden="true" size={14} />
+                          <Pencil aria-hidden="true" size={16} />
                         </button>
                         <button
                           type="button"
@@ -292,7 +292,7 @@ export default function Sidebar({
                           onClick={() => onDelete(conv.id)}
                           className="rounded-(--radius-small) p-1.5 text-faint transition-colors hover:bg-surface hover:text-ink"
                         >
-                          <Trash2 aria-hidden="true" size={14} />
+                          <Trash2 aria-hidden="true" size={16} />
                         </button>
                       </span>
                     </>
@@ -320,7 +320,7 @@ export default function Sidebar({
                         type="button"
                         onClick={() => onSelect(result.conversation.id)}
                         disabled={sending}
-                        className="w-full rounded-(--radius-small) px-3 py-2.5 text-left transition-colors hover:text-accent"
+                        className="w-full rounded-(--radius-small) px-3 py-3 text-left transition-colors hover:text-accent"
                       >
                         <span className="block truncate text-sm font-medium leading-5" title={result.conversation.title}>
                           {result.conversation.title}

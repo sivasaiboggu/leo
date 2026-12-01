@@ -125,7 +125,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
             aria-label="Close settings"
             className="icon-action"
           >
-            <X aria-hidden="true" size={18} />
+            <X aria-hidden="true" size={16} />
           </button>
         </div>
 
@@ -145,7 +145,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           aria-describedby={nameError ? "settings-name-error" : undefined}
           name="assistant-name"
           autoComplete="off"
-          className="mt-1.5 w-full rounded-(--radius-control) border border-line-strong bg-paper px-4 py-2.5 text-sm focus:border-accent"
+          className="mt-1.5 w-full rounded-(--radius-control) border border-line-strong bg-paper px-4 py-3 text-sm focus:border-accent"
         />
 
         {nameError && <p id="settings-name-error" role="alert" className="mt-2 text-detail text-error">{nameError}</p>}
@@ -172,7 +172,7 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           <button
             type="submit"
             disabled={busy}
-            className="rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50"
+            className="rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
           >
             {busy ? "Saving…" : "Save settings"}
           </button>

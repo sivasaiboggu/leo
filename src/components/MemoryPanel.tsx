@@ -40,7 +40,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
   return (
     <Overlay className="memory-dialog" labelledBy="memory-title" onClose={onClose}>
       <div className="flex h-full flex-col">
-        <div className="flex items-start justify-between px-6 pb-2 pt-6">
+        <div className="flex items-start justify-between px-6 pb-4 pt-6">
           <div>
             <h2 id="memory-title" className="text-2xl font-semibold">
               Memory
@@ -58,11 +58,11 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
             aria-label="Close memory"
             className="icon-action"
           >
-            <X aria-hidden="true" size={18} />
+            <X aria-hidden="true" size={16} />
           </button>
         </div>
 
-        <form className="px-6 py-5" onSubmit={(event) => {
+        <form className="px-6 py-4" onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}>
@@ -86,9 +86,9 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="action-primary flex items-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-40"
+              className="action-primary flex items-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
             >
-              <Plus aria-hidden="true" size={15} strokeWidth={2.5} />
+              <Plus aria-hidden="true" size={16} />
               {busy ? "Saving…" : "Save fact"}
             </button>
           </div>
@@ -126,7 +126,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
                     aria-label={`Forget “${memory.fact}”`}
                     className="icon-action"
                   >
-                    <X aria-hidden="true" size={15} />
+                    <X aria-hidden="true" size={16} />
                   </button>
                 </li>
               ))}

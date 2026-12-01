@@ -566,7 +566,7 @@ export default function Home() {
       >
         Skip to chat
       </a>
-      <aside aria-label="Chats" className="hidden w-72 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
+      <aside aria-label="Chats" className="hidden w-70 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
 
       {sidebarOpen && (
         <Overlay className="sidebar-dialog lg:hidden" labelledBy="sidebar-title" onClose={() => setSidebarOpen(false)}>
@@ -583,7 +583,7 @@ export default function Home() {
             aria-label="Open chats"
             className="icon-action lg:hidden"
           >
-            <PanelLeft aria-hidden="true" size={19} />
+            <PanelLeft aria-hidden="true" size={16} />
           </button>
           <h1 className="min-w-0 flex-1 truncate text-[15px] font-semibold leading-6" title={activeConversation?.title ?? "New chat"}>
             {activeConversation?.title ?? (activeId ? "Chat" : "New chat")}
@@ -597,7 +597,7 @@ export default function Home() {
                 title="Export as Markdown"
                 className="icon-action"
               >
-                <Download aria-hidden="true" size={17} />
+                <Download aria-hidden="true" size={16} />
               </button>
               <button
                 type="button"
@@ -607,7 +607,7 @@ export default function Home() {
                 disabled={sending}
                 className="icon-action"
               >
-                <Trash2 aria-hidden="true" size={17} />
+                <Trash2 aria-hidden="true" size={16} />
               </button>
             </>
           )}
@@ -631,7 +631,7 @@ export default function Home() {
             <button type="button" className="icon-action" aria-label="Dismiss error" onClick={() => {
               setErrorBanner(null);
               setKeyMissing(false);
-            }}><X aria-hidden="true" size={17} /></button>
+            }}><X aria-hidden="true" size={16} /></button>
           </div>
         )}
 
@@ -658,10 +658,11 @@ export default function Home() {
                 animate="visible"
                 exit="exit"
               >
-              <h2 className="wrap-anywhere text-display font-semibold tracking-[-0.02em]">
+              <h2 className="wrap-anywhere text-display font-medium tracking-[-0.02em]">
                 What’s on your mind?
               </h2>
-              <p className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
+              <div aria-hidden="true" className="mt-5 h-0.5 w-8 bg-accent" />
+              <p className="mt-5 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
                 Write to {settings.assistantName}, look something up, or share a fact to remember.
               </p>
               <div className="welcome-prompts">

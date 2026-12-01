@@ -205,7 +205,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
                 disabled={readingFiles}
                 className="min-w-11 rounded-(--radius-control) p-2 text-muted hover:bg-surface hover:text-ink"
               >
-                <X aria-hidden="true" size={13} />
+                <X aria-hidden="true" size={16} />
               </button>
             </span>
           ))}
@@ -232,11 +232,11 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               submit();
             }
           }}
-          placeholder={`Write to ${assistantName}…`}
+          placeholder={`Write to ${assistantName}`}
           aria-label="Message"
           name="message"
           autoComplete="off"
-          className="block max-h-[200px] w-full resize-none bg-transparent px-4 py-2.5 text-reading leading-[1.6] placeholder:text-faint"
+          className="block max-h-[200px] w-full resize-none bg-transparent px-4 py-3 text-reading leading-[1.6] placeholder:text-faint"
         />
         <div className="flex items-center gap-1 px-1">
           <div className="flex items-center gap-1">
@@ -260,7 +260,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               title="Attach files"
               className="min-w-11 rounded-(--radius-control) p-2.5 text-muted transition-colors hover:bg-raised hover:text-ink"
             >
-              <Paperclip aria-hidden="true" size={18} />
+              <Paperclip aria-hidden="true" size={16} />
             </button>
             <button
               type="button"
@@ -271,7 +271,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
                 listening ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >
-              <Mic aria-hidden="true" size={18} />
+              <Mic aria-hidden="true" size={16} />
             </button>
           </div>
           <div className="model-field">
@@ -285,7 +285,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
             >
               {GROQ_MODELS.map((choice) => <option key={choice} value={choice}>{modelLabel(choice)}</option>)}
             </select>
-            <ChevronDown aria-hidden="true" size={14} />
+            <ChevronDown aria-hidden="true" size={16} />
           </div>
           <div className="ml-auto">
           {sending ? (
@@ -294,9 +294,9 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               onClick={onStop}
               aria-label="Stop reply"
               title="Stop reply"
-              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong"
+              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong"
             >
-              <Square aria-hidden="true" size={13} />
+              <Square aria-hidden="true" size={16} />
               Stop
             </button>
           ) : (
@@ -304,7 +304,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               type="submit"
               disabled={!value.trim() || blocked || readingFiles}
               aria-label="Send message"
-              className="action-primary flex min-w-12 gap-1.5 px-4 py-2.5 text-sm font-medium items-center justify-center rounded-(--radius-control) bg-accent text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-40"
+              className="action-primary flex min-w-12 gap-1.5 px-4 py-3 text-sm font-medium items-center justify-center rounded-(--radius-control) bg-accent text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
             >
               <ArrowUp aria-hidden="true" size={16} />
               Send
