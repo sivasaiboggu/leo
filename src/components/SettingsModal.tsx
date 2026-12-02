@@ -114,7 +114,8 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
       }}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="settings-title" className="text-2xl font-medium">Settings</h2>
+            <p className="readout">Your assistant</p>
+            <h2 id="settings-title" className="mt-2 text-2xl font-medium">Settings</h2>
             <p className="mt-0.5 text-[13px] leading-5 text-muted">
               Changes apply from the next reply.
             </p>
@@ -165,14 +166,14 @@ export default function SettingsModal({ open, settings, themePref, onClose, onSa
           <button
             type="button"
             onClick={onClose}
-            className="rounded-(--radius-control) px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-raised"
+            className="rounded-(--radius-pill) px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-raised"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
+            className="rounded-(--radius-pill) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
           >
             {busy ? "Saving…" : "Save settings"}
           </button>

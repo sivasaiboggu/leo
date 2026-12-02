@@ -1,0 +1,142 @@
+[
+  {
+    "name": "welcome-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nLoading chats…\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY ON THIS MACHI"
+  },
+  {
+    "name": "welcome-768",
+    "width": 768,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-768.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\n\nON THIS MACHINE\n\nThe lamp is on.\nWhat is on your mind?\n\nWrite to Leo, look something up, or share"
+  },
+  {
+    "name": "welcome-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-390.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\n\nON THIS MACHINE\n\nThe lamp is on.\nWhat is on your mind?\n\nWrite to Leo, look something up, or share"
+  },
+  {
+    "name": "chat-mid-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-chat-mid-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nYour chats will appear here.\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY"
+  },
+  {
+    "name": "chat-mid-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/after-chat-mid-390.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "",
+    "bodyText": "Skip to chat\nNew chat\n\nYou\n12:41\n\nWhat do you remember about me?\nL\n\nLeo\n12:41\n\nThinking…\n20b\n120b\nStop\n\nCheck important "
+  },
+  {
+    "name": "story-mid-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-story-mid-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nYour chats will appear here.\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY"
+  },
+  {
+    "name": "story-end-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-story-end-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nYour chats will appear here.\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY"
+  },
+  {
+    "name": "story-mid-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/after-story-mid-390.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\n\nON THIS MACHINE\n\nThe lamp is on.\nWhat is on your mind?\n\nWrite to Leo, look something up, or share"
+  },
+  {
+    "name": "story-end-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/after-story-end-390.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\n\nON THIS MACHINE\n\nThe lamp is on.\nWhat is on your mind?\n\nWrite to Leo, look something up, or share"
+  },
+  {
+    "name": "about-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-about-1440.png",
+    "title": "About Leo",
+    "overflowX": false,
+    "h1": "Leo is a quiet assistant.",
+    "h2": "What Leo does",
+    "bodyText": "Back to the lamp\n\nABOUT LEO\n\nLeo is a quiet assistant.\n\nYou talk to it, it answers, it remembers what you tell it, and i"
+  },
+  {
+    "name": "about-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/after-about-390.png",
+    "title": "About Leo",
+    "overflowX": false,
+    "h1": "Leo is a quiet assistant.",
+    "h2": "What Leo does",
+    "bodyText": "Back to the lamp\n\nABOUT LEO\n\nLeo is a quiet assistant.\n\nYou talk to it, it answers, it remembers what you tell it, and i"
+  },
+  {
+    "name": "welcome-dark-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-dark-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nLoading chats…\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY ON THIS MACHI"
+  },
+  {
+    "name": "welcome-reduced-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-reduced-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nLoading chats…\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY ON THIS MACHI"
+  },
+  {
+    "name": "welcome-seed7-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/after-welcome-seed7-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on.What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nOn this machine\n\nNew chat\n\nLoading chats…\n\nMemory\n0\nSettings\nSystem theme\n\nCHATS STAY ON THIS MACHI"
+  }
+]

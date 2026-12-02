@@ -42,7 +42,8 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between px-6 pb-4 pt-6">
           <div>
-            <h2 id="memory-title" className="text-2xl font-medium">
+            <p className="readout">What Leo keeps</p>
+            <h2 id="memory-title" className="mt-2 text-2xl font-medium">
               Memory
             </h2>
             <p className="mt-1 text-[13px] leading-5 text-muted">
@@ -86,7 +87,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="action-primary flex items-center gap-1.5 rounded-(--radius-control) bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
+              className="action-primary flex items-center gap-1.5 rounded-(--radius-pill) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
             >
               <Plus aria-hidden="true" size={16} />
               {busy ? "Saving…" : "Save fact"}
@@ -110,11 +111,14 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
             </p>
           ) : (
             <ul className="space-y-0 divide-y divide-line">
-              {memories.map((memory) => (
+              {memories.map((memory, i) => (
                 <li
                   key={memory.id}
-                  className="flex items-center gap-2 py-3 first:pt-0"
+                  className="flex items-center gap-3 py-3 first:pt-0"
                 >
+                  <span aria-hidden="true" className="w-6 shrink-0 text-xs leading-4 text-faint tabular-nums">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   <span className="min-w-0 flex-1 wrap-anywhere text-sm leading-[1.6]">{memory.fact}</span>
                   <button
                     type="button"

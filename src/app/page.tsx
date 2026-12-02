@@ -1,15 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUp, Download, PanelLeft, Trash2, X } from "lucide-react";
 import { viewVariants, welcomeItemVariants, welcomePromptsVariants, welcomePromptVariants, welcomeVariants } from "@/lib/motion-variants";
 import Sidebar from "@/components/Sidebar";
 import MessageItem from "@/components/MessageItem";
 import Composer from "@/components/Composer";
+import DuskField from "@/components/DuskField";
 import MemoryPanel from "@/components/MemoryPanel";
 import Overlay from "@/components/Overlay";
 import SettingsModal from "@/components/SettingsModal";
+
+const LampStory = dynamic(() => import("@/components/LampStory"), { ssr: false });
 import { DEFAULT_MODEL, isValidThemePreference, resolveThemePreference } from "@/lib/models";
 import type { ThemePreference } from "@/lib/models";
 import type { AttachmentInput } from "@/lib/attachments";
@@ -168,9 +173,13 @@ export default function Home() {
     });
   }, [refreshHistory, refreshMemories, loadSettings]);
 
+  // Keep the latest message in view. Only when a transcript is on
+  // screen: on the welcome view there is nothing to scroll to, and
+  // scrolling there would shove the headline off the top while the
+  // scroll story below is still loading in.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && messages.length > 0) el.scrollTop = el.scrollHeight;
   }, [messages, sending]);
 
   // Only the newest message animates in. The count check means a reply
@@ -566,7 +575,7 @@ export default function Home() {
       >
         Skip to chat
       </a>
-      <aside aria-label="Chats" className="hidden w-70 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
+      <aside aria-label="Chats" className="hidden w-76 shrink-0 border-r border-line lg:block">{sidebar()}</aside>
 
       {sidebarOpen && (
         <Overlay className="sidebar-dialog lg:hidden" labelledBy="sidebar-title" onClose={() => setSidebarOpen(false)}>
@@ -585,8 +594,11 @@ export default function Home() {
           >
             <PanelLeft aria-hidden="true" size={16} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-[15px] font-medium leading-6" title={activeConversation?.title ?? "New chat"}>
-            {activeConversation?.title ?? (activeId ? "Chat" : "New chat")}
+          <h1 className="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-medium leading-6">
+            <span aria-hidden="true" className="readout-dot shrink-0" />
+            <span className="min-w-0 truncate" title={activeConversation?.title ?? "New chat"}>
+              {activeConversation?.title ?? (activeId ? "Chat" : "New chat")}
+            </span>
           </h1>
           {activeId && (
             <>
@@ -652,36 +664,72 @@ export default function Home() {
               {messages.length === 0 ? (
               <motion.div
                 key="welcome"
-                className="chat-measure chat-welcome"
+                className="chat-measure-wide chat-welcome"
                 variants={welcomeVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
               >
-              <motion.h2 variants={welcomeItemVariants} className="wrap-anywhere text-display font-medium tracking-[-0.02em]">
-                The lamp is on. What is on your mind?
-              </motion.h2>
-              <motion.div variants={welcomeItemVariants} aria-hidden="true" className="lamplight-rule mt-4 h-0.5 w-8 bg-accent">
-                <span className="lamplight-drift" />
-              </motion.div>
-              <motion.p variants={welcomeItemVariants} className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
-                Write to {settings.assistantName}, look something up, or share a fact to remember.
+              <div className="welcome-grid">
+                <div className="welcome-copy-top">
+                  <motion.p variants={welcomeItemVariants} className="readout">
+                    <span aria-hidden="true" className="readout-dot" />
+                    On this machine
+                  </motion.p>
+                  <motion.h2 variants={welcomeItemVariants} className="mt-4 wrap-anywhere text-display font-medium leading-[1.02] tracking-[-0.02em]">
+                    The <em className="font-normal italic">lamp</em> is on.
+                    <br />
+                    What is on your mind?
+                  </motion.h2>
+                  <motion.div variants={welcomeItemVariants} aria-hidden="true" className="lamplight-rule mt-5 h-0.5 w-12 bg-accent">
+                    <span className="lamplight-drift" />
+                  </motion.div>
+                  <motion.p variants={welcomeItemVariants} className="mt-5 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
+                    Write to {settings.assistantName}, look something up, or share a fact to remember.
+                  </motion.p>
+                </div>
+                <motion.div variants={welcomeItemVariants} className="dusk-window">
+                  <DuskField />
+                </motion.div>
+                <div className="welcome-copy-bottom">
+                  <motion.p variants={welcomeItemVariants} className="readout">
+                    <span aria-hidden="true" className="readout-dot" />
+                    Your chats stay on your machine
+                  </motion.p>
+                  <motion.div variants={welcomePromptsVariants} className="welcome-prompts">
+                    <motion.button
+                      key={SUGGESTIONS[0]}
+                      type="button"
+                      variants={welcomePromptVariants}
+                      onClick={() => void sendMessage(SUGGESTIONS[0])}
+                      disabled={sending}
+                      className="welcome-prompt welcome-prompt-wide"
+                    >
+                      <span>{SUGGESTIONS[0]}</span>
+                      <ArrowUp aria-hidden="true" size={16} />
+                    </motion.button>
+                    <div className="welcome-prompt-pair">
+                      {SUGGESTIONS.slice(1).map((suggestion) => (
+                        <motion.button
+                          key={suggestion}
+                          type="button"
+                          variants={welcomePromptVariants}
+                          onClick={() => void sendMessage(suggestion)}
+                          disabled={sending}
+                          className="welcome-prompt"
+                        >
+                          <span>{suggestion}</span>
+                          <ArrowUp aria-hidden="true" size={16} />
+                        </motion.button>
+                      ))}
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+              <motion.p variants={welcomeItemVariants} className="mt-8 text-[0.8125rem] leading-[1.6] text-faint">
+                <Link className="underline" href="/about">About Leo</Link>
               </motion.p>
-              <motion.div variants={welcomePromptsVariants} className="welcome-prompts">
-                {SUGGESTIONS.map((suggestion) => (
-                  <motion.button
-                    key={suggestion}
-                    type="button"
-                    variants={welcomePromptVariants}
-                    onClick={() => void sendMessage(suggestion)}
-                    disabled={sending}
-                    className="welcome-prompt"
-                  >
-                    <span>{suggestion}</span>
-                    <ArrowUp aria-hidden="true" size={16} />
-                  </motion.button>
-                ))}
-              </motion.div>
+              <LampStory scrollerRef={scrollRef} />
               </motion.div>
               ) : (
               <motion.div

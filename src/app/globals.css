@@ -13,10 +13,13 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-small: 0.5rem;
   --radius-control: 0.75rem;
-  --radius-panel: 1.25rem;
-  --leo-text-display: clamp(2.25rem, 5vw, 3.5rem);
+  --radius-panel: 1.75rem;
+  --radius-pill: 999px;
+  --leo-text-display: clamp(2.75rem, 6vw, 4.5rem);
+  --leo-text-section: clamp(2rem, 5vw, 3rem);
   --leo-text-heading: 1.5rem;
   --leo-text-reading: 1rem;
+  --leo-text-reply: 1.0625rem;
   --leo-text-detail: 0.8125rem;
 
   --leo-color-paper: #FDFCF8;
@@ -68,8 +71,10 @@
   --color-on-accent: var(--leo-color-on-accent);
   --color-error: var(--leo-color-error);
   --text-display: var(--leo-text-display);
+  --text-section: var(--leo-text-section);
   --text-heading: var(--leo-text-heading);
   --text-reading: var(--leo-text-reading);
+  --text-reply: var(--leo-text-reply);
   --text-detail: var(--leo-text-detail);
 }
 
@@ -278,7 +283,7 @@ dialog::backdrop {
 .message-markdown {
   max-inline-size: 70ch;
   overflow-wrap: anywhere;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .message-markdown pre { overflow-wrap: normal; }
@@ -349,7 +354,14 @@ button:not(:disabled):active:focus-visible { transform: none; }
 }
 
 .chat-measure {
-  inline-size: min(100% - 2.5rem, 44rem);
+  inline-size: min(100% - 2.5rem, 46rem);
+  margin-inline: auto;
+}
+
+/* The welcome hero is wider than the transcript: words on one side,
+   the dusk window on the other. */
+.chat-measure-wide {
+  inline-size: min(100% - 2.5rem, 56rem);
   margin-inline: auto;
 }
 
@@ -359,6 +371,391 @@ button:not(:disabled):active:focus-visible { transform: none; }
   flex-direction: column;
   justify-content: center;
   padding-block: 2rem;
+  position: relative;
+}
+
+/* The welcome grid: words left, the dusk window right on wide
+   screens; on phones the window sits between the subhead and the
+   prompts, so the evening shows early. */
+.welcome-grid {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-areas:
+    "top"
+    "window"
+    "bottom";
+  align-items: center;
+}
+
+.welcome-copy-top { grid-area: top; }
+.welcome-copy-bottom { grid-area: bottom; }
+.dusk-window { grid-area: window; }
+
+@media (min-width: 1024px) {
+  .welcome-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      "top window"
+      "bottom window";
+    gap: 1rem 3rem;
+  }
+}
+
+/* A readout: small caps with a lamp dot, for the one live fact on a
+   screen. Letterspaced, quiet, tabular where it carries a number. */
+.readout {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.333;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--leo-color-faint);
+}
+
+.readout-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--leo-color-accent);
+}
+
+/* The dusk window: the generative evening framed like the window at
+   the desk, 28px corners, hairline frame. The canvas fills the
+   window; the light controls sit at its foot, over the evening, on
+   paper. The window clears as the scroll story comes in, through
+   --dusk-clear, and comes back when the reader scrolls up. */
+.dusk-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-block-size: 18rem;
+  border: 1px solid var(--leo-color-line);
+  border-radius: var(--radius-panel);
+  background: var(--leo-color-surface);
+  opacity: var(--dusk-clear, 1);
+}
+
+@media (min-width: 1024px) {
+  .dusk-window {
+    min-block-size: 30rem;
+  }
+}
+
+.dusk-window > :not(.dusk-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+.dusk-window .dusk-controls {
+  margin-block-start: auto;
+}
+
+.dusk-window .dusk-controls > summary {
+  background: var(--leo-color-surface);
+  border-block-start: 1px solid var(--leo-color-line);
+  margin-inline: 0;
+  padding-inline: 1rem;
+  inline-size: 100%;
+}
+
+.dusk-window .dusk-controls-body {
+  border: none;
+  border-block-start: 1px solid var(--leo-color-line);
+  border-radius: 0;
+  max-inline-size: none;
+}
+
+/* Lamplight dust: the generative field behind the welcome view. The
+   canvas is decorative only and sits under the words, so the headline
+   stays perfectly readable. */
+.dusk-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.dusk-host > :not(.dusk-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The light controls: a quiet disclosure under the prompts. */
+.dusk-controls {
+  margin-block-start: 2rem;
+  font-size: var(--leo-text-detail);
+  color: var(--leo-color-muted);
+}
+
+.dusk-controls > summary {
+  cursor: pointer;
+  display: inline-block;
+  min-block-size: 44px;
+  line-height: 44px;
+  border-radius: var(--radius-control);
+  padding-inline: 0.75rem;
+  margin-inline-start: -0.75rem;
+}
+
+.dusk-controls > summary:hover {
+  background: var(--leo-color-raised);
+  color: var(--leo-color-ink);
+}
+
+.dusk-controls-body {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 26rem;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--leo-color-line);
+  border-radius: var(--radius-control);
+  background: var(--leo-color-surface);
+}
+
+.dusk-seed-line {
+  color: var(--leo-color-muted);
+}
+
+.dusk-seed-number {
+  color: var(--leo-color-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dusk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dusk-button {
+  min-block-size: 40px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--leo-color-line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--leo-text-detail);
+  color: var(--leo-color-ink);
+  background: var(--leo-color-surface);
+}
+
+.dusk-button:hover {
+  background: var(--leo-color-raised);
+}
+
+.dusk-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dusk-field input[type="range"] {
+  inline-size: 100%;
+  accent-color: var(--leo-color-accent);
+}
+
+.dusk-field select,
+.dusk-field input[type="number"] {
+  min-block-size: 40px;
+  border: 1px solid var(--leo-color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--leo-color-surface);
+  color: var(--leo-color-ink);
+  font-size: var(--leo-text-detail);
+  padding-inline: 0.5rem;
+}
+
+.dusk-jump {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dusk-jump input {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.dusk-value {
+  color: var(--leo-color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dusk window on the About page is shorter: a strip of evening,
+   not the full window. */
+.dusk-window-short {
+  min-block-size: 16rem;
+}
+
+@media (min-width: 1024px) {
+  .dusk-window-short {
+    min-block-size: 18rem;
+  }
+}
+.lamp-story {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 10rem;
+  padding-block-end: 3rem;
+}
+
+.lamp-story-heading {
+  font-size: var(--leo-text-section);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* The route: one lamplight line that draws itself down the steps as
+   the reader scrolls, with a dot at each step. The line is an SVG
+   path whose dash offset the scroll writes; the dots fill amber as
+   their step turns active. Under reduced motion the route is fully
+   drawn from the start. */
+.lamp-route {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 1rem;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.lamp-route-path {
+  fill: none;
+  stroke: var(--leo-color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lamp-route-dot {
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--leo-color-surface);
+  border: 1.5px solid var(--leo-color-line-strong);
+  transform: translateY(-50%);
+  transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+
+.lamp-route-dot.lit {
+  background: var(--leo-color-accent);
+  border-color: var(--leo-color-accent);
+}
+
+.lamp-orb-wrap {
+  position: sticky;
+  top: 8vh;
+  display: grid;
+  place-items: center;
+  block-size: 52vh;
+  min-block-size: 320px;
+}
+
+.lamp-orb {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.lamp-fallback {
+  inline-size: 8rem;
+  block-size: 8rem;
+  border-radius: 9999px;
+  background: var(--leo-color-lamplight);
+}
+
+.lamp-chapters {
+  display: grid;
+  /* The chapters paint above the sticky orb: on phones the panels
+     scroll over the orb, and the words must never sit under it. */
+  position: relative;
+  z-index: 1;
+  /* Room for the route line down the left edge. */
+  padding-inline-start: 2rem;
+}
+
+.lamp-chapter {
+  display: flex;
+  min-block-size: 72vh;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Only the words fade on inactive steps, never the panel itself:
+   on phones the panel sits over the orb, and a faded panel would let
+   the orb show through the text. */
+.lamp-chapter-panel > * {
+  transition: opacity 300ms var(--ease-out);
+}
+
+.lamp-chapter:not(.active) .lamp-chapter-panel > * {
+  opacity: 0.45;
+}
+
+.lamp-chapter-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--leo-color-line);
+  border-radius: var(--radius-panel);
+  background: var(--leo-color-surface);
+}
+
+.lamp-chapter-number {
+  font-size: 0.75rem;
+  line-height: 1.333;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--leo-color-faint);
+}
+
+.lamp-chapter h3 {
+  margin-block-start: 0.5rem;
+  font-size: var(--leo-text-heading);
+  font-weight: 500;
+}
+
+.lamp-chapter-panel > p:last-child {
+  margin-block-start: 0.5rem;
+  max-inline-size: 48ch;
+  color: var(--leo-color-muted);
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .lamp-story {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .lamp-story-heading {
+    grid-column: 1 / -1;
+  }
+
+  .lamp-chapter-panel {
+    border-color: transparent;
+    background: transparent;
+    padding: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .lamp-orb-wrap {
+    top: 0;
+    block-size: 44vh;
+    min-block-size: 280px;
+  }
+
+  .lamp-chapter {
+    min-block-size: 56vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-chapter-panel > * {
+    opacity: 1;
+  }
 }
 
 /* Only the newest message animates in, fading in as it lands.
@@ -428,8 +825,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
 
 .welcome-prompts {
   display: grid;
-  gap: 0.25rem;
-  inline-size: min(100%, 26rem);
+  gap: 0.5rem;
   margin-block-start: 2rem;
 }
 
@@ -439,20 +835,44 @@ button:not(:disabled):active:focus-visible { transform: none; }
   justify-content: space-between;
   gap: 0.75rem;
   text-align: start;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-control);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--leo-color-line);
+  border-radius: var(--radius-pill);
   color: var(--leo-color-muted);
   font-size: var(--leo-text-detail);
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  background: var(--leo-color-surface);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 
 .welcome-prompt:hover {
   background: var(--leo-color-raised);
+  border-color: var(--leo-color-line-strong);
   color: var(--leo-color-ink);
 }
 
 .welcome-prompt svg {
   flex: none;
+}
+
+/* The first prompt is the wide one; the other two share a row as
+   tiles, so the three never read as three identical rows. */
+.welcome-prompt-wide {
+  grid-column: 1 / -1;
+  font-size: var(--leo-text-reading);
+  padding: 0.875rem 1.25rem;
+  color: var(--leo-color-ink);
+}
+
+.welcome-prompt-pair {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 639px) {
+  .welcome-prompt-pair {
+    grid-template-columns: 1fr;
+  }
 }
 
 .composer-dock {
@@ -461,8 +881,9 @@ button:not(:disabled):active:focus-visible { transform: none; }
 
 .model-field {
   position: relative;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   color: var(--leo-color-muted);
+  background: var(--leo-color-raised);
   transition: background-color 140ms var(--ease-out);
 }
 
@@ -531,9 +952,9 @@ button:not(:disabled):active:focus-visible { transform: none; }
   display: grid;
   place-items: center;
   min-block-size: 44px;
-  padding-inline: 0.75rem;
+  padding-inline: 1rem;
   border: 1px solid var(--leo-color-line-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   font-size: var(--leo-text-detail);
   cursor: pointer;
   transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);

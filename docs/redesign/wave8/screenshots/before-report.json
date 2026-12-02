@@ -1,0 +1,32 @@
+[
+  {
+    "name": "welcome-1440",
+    "width": 1440,
+    "file": "docs/redesign/wave8/screenshots/before-welcome-1440.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on. What is on your mind?",
+    "bodyText": "Skip to chat\nL\n\nLeo\n\nNew chat\n\nLoading chats…\n\nMemory\n0 facts saved\nSettings\nSystem theme\n\nYour chats stay on this machi"
+  },
+  {
+    "name": "welcome-768",
+    "width": 768,
+    "file": "docs/redesign/wave8/screenshots/before-welcome-768.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on. What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\nThe lamp is on. What is on your mind?\n\nWrite to Leo, look something up, or share a fact to remembe"
+  },
+  {
+    "name": "welcome-390",
+    "width": 390,
+    "file": "docs/redesign/wave8/screenshots/before-welcome-390.png",
+    "title": "Leo, your personal assistant",
+    "overflowX": false,
+    "h1": "New chat",
+    "h2": "The lamp is on. What is on your mind?",
+    "bodyText": "Skip to chat\nNew chat\nThe lamp is on. What is on your mind?\n\nWrite to Leo, look something up, or share a fact to remembe"
+  }
+]

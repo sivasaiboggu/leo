@@ -121,7 +121,13 @@ export default function MessageItem({ message, assistantName, memoryById, stream
   if (message.role === "user") {
     return (
       <div className="flex flex-col items-end">
-        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-(--radius-panel) bg-raised px-4 py-3 sm:px-5 text-reading leading-[1.6]">
+        <p className="mb-1.5 flex items-baseline gap-2 pr-1 text-xs leading-4 text-faint">
+          <span className="font-medium text-muted">You</span>
+          <time dateTime={new Date(message.createdAt).toISOString()} className="tabular-nums">
+            {formatTime(message.createdAt)}
+          </time>
+        </p>
+        <div className="max-w-[min(85%,66ch)] whitespace-pre-wrap wrap-anywhere rounded-(--radius-panel) rounded-br-(--radius-small) border border-line bg-raised px-5 py-3.5 text-reply leading-[1.7] sm:px-6">
           {message.attachments && message.attachments.length > 0 && (
             <p className="mb-1.5 text-xs leading-4 text-muted">
               Attached: {message.attachments.join(", ")}
@@ -129,9 +135,6 @@ export default function MessageItem({ message, assistantName, memoryById, stream
           )}
           {message.content}
         </div>
-        <time dateTime={new Date(message.createdAt).toISOString()} className="mt-1.5 pr-1 text-xs leading-4 text-faint tabular-nums">
-          {formatTime(message.createdAt)}
-        </time>
       </div>
     );
   }
@@ -142,7 +145,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
 
   return (
     <div className="reply-layout">
-      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-(--radius-small) bg-accent-soft text-[13px] font-semibold text-accent-strong">
+      <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-(--radius-small) bg-accent text-sm font-semibold text-on-accent">
         {assistantName.charAt(0).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1">
@@ -152,7 +155,7 @@ export default function MessageItem({ message, assistantName, memoryById, stream
             {formatTime(message.createdAt)}
           </time>
         </p>
-        <div className="message-markdown text-reading text-ink">
+        <div className="message-markdown text-reply text-ink">
           {message.content ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {message.content}
@@ -184,12 +187,12 @@ export default function MessageItem({ message, assistantName, memoryById, stream
           )}
         </div>
         {remembered.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-faint">Used in this reply</span>
             {remembered.map((fact, i) => (
               <span
                 key={`${fact}-${i}`}
-                className="max-w-full wrap-anywhere rounded-(--radius-control) bg-accent-soft px-2.5 py-1 text-xs text-accent-strong"
+                className="max-w-full wrap-anywhere rounded-(--radius-pill) bg-accent-soft px-3 py-1 text-xs text-accent-strong"
                 title={fact}
               >
                 {fact}
@@ -198,11 +201,11 @@ export default function MessageItem({ message, assistantName, memoryById, stream
           </div>
         )}
         {!streaming && message.content && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-2">
+          <div className="mt-3 flex flex-wrap items-center gap-x-2">
             <button
               type="button"
               onClick={copyReply}
-              className="flex items-center gap-1.5 rounded-(--radius-small) px-2 text-xs text-muted hover:bg-raised hover:text-ink"
+              className="flex items-center gap-1.5 rounded-(--radius-pill) px-3 py-1.5 text-xs text-muted hover:bg-raised hover:text-ink"
             >
               {copyStatus === "copied" ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}
               Copy reply
