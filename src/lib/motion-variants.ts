@@ -3,7 +3,7 @@ import type { Variants } from "framer-motion";
 /**
  * Motion variants for Leo, one set for the whole product.
  *
- * Personality is Corporate, calm: one ease-out curve for everything
+ * Personality is Calm and precise: one ease-out curve for everything
  * (unslop token), three durations (120ms press, 220ms newest message,
  * 300ms entrances and dialogs, 200ms exits). Only opacity and
  * transform move.
@@ -23,16 +23,47 @@ export const messageVariants: Variants = {
   },
 };
 
-/** The welcome screen fades in once when a new chat opens. */
+/** The welcome view arrives in a short staged entrance: headline,
+    then rule, then subhead, then the three prompts one by one. The
+    lamplight drift on the rule is CSS (globals.css) and starts at
+    first paint, after its own short pause, so it runs while the
+    headline fades in. */
 export const welcomeVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+  },
+  exit: {
+    opacity: 0,
+    transition: { duration: 0.2, ease: EASE_OUT },
+  },
+};
+
+/** One step of the welcome entrance: headline, rule, subhead. */
+export const welcomeItemVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: { duration: 0.3, ease: EASE_OUT },
   },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.2, ease: EASE_OUT },
+};
+
+/** One prompt in the welcome entrance: fades in and settles from a
+    touch below, so the three prompts arrive one by one. */
+export const welcomePromptVariants: Variants = {
+  hidden: { opacity: 0, y: 4 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: EASE_OUT },
+  },
+};
+
+/** The prompts arrive one by one inside the welcome entrance. */
+export const welcomePromptsVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.07 },
   },
 };
 

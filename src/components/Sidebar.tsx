@@ -164,7 +164,7 @@ export default function Sidebar({
           {assistantName.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold leading-5">{assistantName}</p>
+          <p className="truncate text-[15px] font-medium leading-5">{assistantName}</p>
         </div>
         {onClose && (
           <button type="button" className="icon-action ml-auto" aria-label="Close chats" onClick={onClose}>

@@ -371,11 +371,11 @@ button:not(:disabled):active:focus-visible { transform: none; }
 }
 
 /* The lamplight rule: a short amber rule under the welcome headline,
-   with one slow drift of warm light along it. The drift runs once when
-   the welcome screen mounts, then settles into stillness: it is a
-   one-shot animation, never a loop. The highlight is decorative only,
-   so no text sits on it. Reduced motion turns it off through the
-   global reduced-motion rule in this sheet. */
+   with one slow drift of warm light along it. The drift runs once,
+   starting at first paint after a short pause, then settles into
+   stillness: it is a one-shot animation, never a loop. The highlight
+   is decorative only, so no text sits on it. Reduced motion turns it
+   off through the global reduced-motion rule in this sheet. */
 .lamplight-rule {
   position: relative;
   overflow: hidden;
@@ -388,7 +388,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   inset-inline-start: 0;
   width: 0.75rem;
   background: var(--leo-color-lamplight);
-  animation: lamplight-drift 1200ms var(--ease-out) forwards;
+  animation: lamplight-drift 2000ms var(--ease-out) 350ms both;
 }
 
 @keyframes lamplight-drift {

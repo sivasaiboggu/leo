@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowUp, Download, PanelLeft, Trash2, X } from "lucide-react";
-import { viewVariants, welcomeVariants } from "@/lib/motion-variants";
+import { viewVariants, welcomeItemVariants, welcomePromptsVariants, welcomePromptVariants, welcomeVariants } from "@/lib/motion-variants";
 import Sidebar from "@/components/Sidebar";
 import MessageItem from "@/components/MessageItem";
 import Composer from "@/components/Composer";
@@ -658,29 +658,30 @@ export default function Home() {
                 animate="visible"
                 exit="exit"
               >
-              <h2 className="wrap-anywhere text-display font-medium tracking-[-0.02em]">
-                What’s on your mind?
-              </h2>
-              <div aria-hidden="true" className="lamplight-rule mt-4 h-0.5 w-8 bg-accent">
+              <motion.h2 variants={welcomeItemVariants} className="wrap-anywhere text-display font-medium tracking-[-0.02em]">
+                The lamp is on. What is on your mind?
+              </motion.h2>
+              <motion.div variants={welcomeItemVariants} aria-hidden="true" className="lamplight-rule mt-4 h-0.5 w-8 bg-accent">
                 <span className="lamplight-drift" />
-              </div>
-              <p className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
+              </motion.div>
+              <motion.p variants={welcomeItemVariants} className="mt-4 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
                 Write to {settings.assistantName}, look something up, or share a fact to remember.
-              </p>
-              <div className="welcome-prompts">
+              </motion.p>
+              <motion.div variants={welcomePromptsVariants} className="welcome-prompts">
                 {SUGGESTIONS.map((suggestion) => (
-                  <button
+                  <motion.button
                     key={suggestion}
                     type="button"
+                    variants={welcomePromptVariants}
                     onClick={() => void sendMessage(suggestion)}
                     disabled={sending}
                     className="welcome-prompt"
                   >
                     <span>{suggestion}</span>
                     <ArrowUp aria-hidden="true" size={16} />
-                  </button>
+                  </motion.button>
                 ))}
-              </div>
+              </motion.div>
               </motion.div>
               ) : (
               <motion.div
