@@ -1,5 +1,5 @@
 /**
- * The lamp orb's shape across the "How Leo works" scroll story. One
+ * The orb's shape across the "How Leo works" scroll story. One
  * persistent orb, four states, interpolated by scroll progress. Pure
  * functions so the mapping can be tested without WebGL.
  */
@@ -36,12 +36,12 @@ export const LAMP_CHAPTERS = [
   {
     id: "yours",
     title: "Yours",
-    body: "Your chats stay on your machine. Leo runs there, and the lamp stays on for you alone.",
+    body: "Your chats stay on your machine. Leo runs there, and it is here for you alone.",
   },
 ] as const;
 
 /**
- * The orb's state at each chapter stop. Ask is a round lamp glow that
+ * The orb's state at each chapter stop. Ask is a round chalk glow that
  * turns slowly, camera close. Remember is a flat quiet disc that does
  * not spin at all, camera pulled back so the step reads calm and easy
  * to read. Look up is faceted and turns slowly again, camera closest.

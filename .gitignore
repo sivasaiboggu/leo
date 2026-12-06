@@ -45,3 +45,6 @@ data/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Wave 11 screenshots and shot scripts (PNGs stay local, never commit)
+/shots/

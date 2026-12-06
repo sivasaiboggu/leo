@@ -9,7 +9,7 @@ import { LAMP_CHAPTERS, lampChapterAt, lampStateAt, type LampState } from "@/lib
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * How Leo works, told while scrolling. One lamp orb lives in a sticky
+ * How Leo works, told while scrolling. One chalk orb lives in a sticky
  * frame and changes shape for each step: round for Ask, a flat quiet
  * disc that does not spin for Remember, faceted for Look up, then
  * still again for the closing line. The text moves in step with the
@@ -69,10 +69,10 @@ export default function LampStory({
     camera.position.set(0, 0, 4.8);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-    const key = new THREE.DirectionalLight(0xf2ebdf, 1.1);
+    const key = new THREE.DirectionalLight(0xf2efe3, 1.1);
     key.position.set(2, 3, 4);
     scene.add(key);
-    const lamp = new THREE.PointLight(0xe0a458, 12, 12);
+    const lamp = new THREE.PointLight(0xd9a441, 12, 12);
     lamp.position.set(-1.6, 1.2, 2);
     scene.add(lamp);
 
@@ -90,8 +90,8 @@ export default function LampStory({
         Math.sin(bx * 2.1 + 1.7) * Math.sin(by * 1.9 + 0.6) * Math.sin(bz * 2.3 + 2.9);
     }
     material = new THREE.MeshStandardMaterial({
-      color: 0xe0a458,
-      emissive: 0xa85b12,
+      color: 0xd9a441,
+      emissive: 0x8a6210,
       emissiveIntensity: 0.45,
       roughness: 0.55,
       metalness: 0.05,
@@ -162,7 +162,7 @@ export default function LampStory({
 
     // Reduced motion: one still frame, no loop, no scroll animation.
     // Every chapter stays readable, in order, at full opacity. The
-    // route is fully drawn and the dusk window stays lit.
+    // route is fully drawn and the board panel stays lit.
     if (reduceMotion) {
       resize();
       renderFrame(0);
@@ -176,10 +176,10 @@ export default function LampStory({
     } else {
       resize();
       start();
-      // The route draws itself as the story scrolls, and the dusk
-      // window clears as the story comes in: the dust parts and the
+      // The route draws itself as the story scrolls, and the board
+      // panel clears as the story comes in: the chalk parts and the
       // orb takes over. Scrolling back up draws the route back and
-      // relights the window.
+      // brings the board back.
       const path = routePathRef.current;
       let routeLength = 0;
       if (path) {

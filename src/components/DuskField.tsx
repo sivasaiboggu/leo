@@ -9,12 +9,12 @@ import {
   type DuskLine,
 } from "@/lib/dusk-field";
 
-type DuskColor = "amber" | "ink" | "soft";
+type DuskColor = "ochre" | "chalk" | "soft";
 
 const DUSK_COLORS: Record<DuskColor, { light: string; dark: string; label: string }> = {
-  amber: { light: "#A85B12", dark: "#E0A458", label: "Lamplight amber" },
-  ink: { light: "#23211D", dark: "#F2EBDF", label: "Desk ink" },
-  soft: { light: "#E0A458", dark: "#E5B160", label: "Soft lamplight" },
+  ochre: { light: "#8A6210", dark: "#D9A441", label: "Chalk ochre" },
+  chalk: { light: "#1E2B22", dark: "#F2EFE3", label: "Chalk white" },
+  soft: { light: "#B98A2E", dark: "#E8BC5E", label: "Soft chalk" },
 };
 
 function readInitialSeed(): number {
@@ -37,17 +37,17 @@ function isDark(): boolean {
 }
 
 /**
- * Lamplight dust: the seeded generative field behind the welcome
- * view. Thin amber lines drift like dust in lamplight. The same seed
- * always draws the same evening. The canvas is decorative only, so it
- * carries no text and is hidden from assistive tech.
+ * Chalk dust: the seeded generative field on the board panel. Thin
+ * chalk lines drift like strokes on a board. The same seed always
+ * draws the same board. The canvas is decorative only, so it carries
+ * no text and is hidden from assistive tech.
  */
 export default function DuskField({ controls = true }: { controls?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [seed, setSeed] = useState<number>(readInitialSeed);
   const [speed, setSpeed] = useState(1);
   const [lines, setLines] = useState<number | null>(null);
-  const [color, setColor] = useState<DuskColor>("amber");
+  const [color, setColor] = useState<DuskColor>("ochre");
   const [jump, setJump] = useState("");
   const stateRef = useRef({ seed, speed, lines, color });
   useEffect(() => {
@@ -70,8 +70,8 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
       ctx.strokeStyle = base;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
-      // The whole evening drifts a few pixels side to side, slowly,
-      // so the dust feels alive without ever catching the eye.
+      // The whole board drifts a few pixels side to side, slowly,
+      // so the chalk feels alive without ever catching the eye.
       const dx = Math.sin(drift + i * 0.35) * 2.5;
       ctx.moveTo(line.points[0].x + dx, line.points[0].y);
       for (let p = 1; p < line.points.length; p++) {
@@ -165,7 +165,7 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
     };
   }, [draw]);
 
-  // A new seed, speed or line count redraws the evening at once.
+  // A new seed, speed or line count redraws the board at once.
   useEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
@@ -193,20 +193,20 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
       <canvas ref={canvasRef} aria-hidden="true" className="dusk-canvas" />
       {controls && (
       <details className="dusk-controls">
-        <summary>Change the light</summary>
+        <summary>Change the board</summary>
         <div className="dusk-controls-body">
           <p className="dusk-seed-line">
-            Evening{" "}
+            Board{" "}
             <span className="dusk-seed-number" suppressHydrationWarning>
               {seed}
             </span>
           </p>
           <div className="dusk-row">
             <button type="button" className="dusk-button" onClick={() => setSeed((s) => s - 1)}>
-              Previous evening
+              Previous board
             </button>
             <button type="button" className="dusk-button" onClick={() => setSeed((s) => s + 1)}>
-              Next evening
+              Next board
             </button>
             <button
               type="button"
@@ -217,7 +217,7 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
             </button>
           </div>
           <label className="dusk-field">
-            <span>Go to evening</span>
+            <span>Go to board</span>
             <span className="dusk-jump">
               <input
                 type="number"
@@ -227,7 +227,7 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") jumpToSeed();
                 }}
-                aria-label="Evening number"
+                aria-label="Board number"
               />
               <button type="button" className="dusk-button" onClick={jumpToSeed}>
                 Go
@@ -286,11 +286,11 @@ export default function DuskField({ controls = true }: { controls?: boolean }) {
               setSeed(LEO_DUSK_SEED);
               setSpeed(1);
               setLines(null);
-              setColor("amber");
+              setColor("ochre");
               setJump("");
             }}
           >
-            Back to the usual evening
+            Back to the usual board
           </button>
         </div>
       </details>

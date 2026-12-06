@@ -672,18 +672,17 @@ export default function Home() {
               >
               <div className="welcome-grid">
                 <div className="welcome-copy-top">
-                  <motion.p variants={welcomeItemVariants} className="readout">
-                    <span aria-hidden="true" className="readout-dot" />
-                    On this machine
-                  </motion.p>
-                  <motion.h2 variants={welcomeItemVariants} className="mt-4 wrap-anywhere text-display font-medium leading-[1.02] tracking-[-0.02em]">
-                    The <em className="font-normal italic">lamp</em> is on.
-                    <br />
+                  <motion.h2 variants={welcomeItemVariants} className="wrap-anywhere text-display font-medium leading-[1.02] tracking-[-0.02em]">
                     What is on your mind?
                   </motion.h2>
-                  <motion.div variants={welcomeItemVariants} aria-hidden="true" className="lamplight-rule mt-5 h-0.5 w-12 bg-accent">
-                    <span className="lamplight-drift" />
-                  </motion.div>
+                  <motion.svg
+                    variants={welcomeItemVariants}
+                    aria-hidden="true"
+                    className="chalk-line mt-5"
+                    viewBox="0 0 112 12"
+                  >
+                    <path pathLength="100" d="M2 7 C 22 4, 42 9, 64 6 S 96 5, 110 7" />
+                  </motion.svg>
                   <motion.p variants={welcomeItemVariants} className="mt-5 max-w-[48ch] text-pretty text-reading leading-[1.6] text-muted">
                     Write to {settings.assistantName}, look something up, or share a fact to remember.
                   </motion.p>
@@ -692,9 +691,8 @@ export default function Home() {
                   <DuskField />
                 </motion.div>
                 <div className="welcome-copy-bottom">
-                  <motion.p variants={welcomeItemVariants} className="readout">
-                    <span aria-hidden="true" className="readout-dot" />
-                    Your chats stay on your machine
+                  <motion.p variants={welcomeItemVariants} className="text-[0.8125rem] leading-[1.6] text-faint">
+                    Your chats stay on this machine.
                   </motion.p>
                   <motion.div variants={welcomePromptsVariants} className="welcome-prompts">
                     <motion.button

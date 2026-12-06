@@ -295,7 +295,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               onClick={onStop}
               aria-label="Stop reply"
               title="Stop reply"
-              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-pill) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong"
+              className="action-primary flex min-w-12 items-center justify-center gap-1.5 rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong"
             >
               <Square aria-hidden="true" size={16} />
               Stop
@@ -305,7 +305,7 @@ export default function Composer({ assistantName, model, onModelChange, sending,
               type="submit"
               disabled={!value.trim() || blocked || readingFiles}
               aria-label="Send message"
-              className="action-primary flex min-w-12 gap-1.5 px-5 py-3 text-sm font-medium items-center justify-center rounded-(--radius-pill) bg-accent text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
+              className="action-primary flex min-w-12 gap-1.5 px-5 py-3 text-sm font-medium items-center justify-center rounded-(--radius-control) bg-accent text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
             >
               <ArrowUp aria-hidden="true" size={16} />
               Send

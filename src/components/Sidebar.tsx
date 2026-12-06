@@ -299,7 +299,7 @@ export default function Sidebar({
           type="button"
           onClick={onNew}
           disabled={sending}
-          className="flex w-full items-center justify-center gap-2 rounded-(--radius-pill) bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
+          className="flex w-full items-center justify-center gap-2 rounded-(--radius-control) bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
         >
           <Plus aria-hidden="true" size={16} />
           New chat
@@ -307,7 +307,7 @@ export default function Sidebar({
       </div>
 
       <div className="px-4 pt-4">
-        <div className="flex items-center gap-2 rounded-(--radius-pill) border border-line bg-raised px-4 focus-within:border-accent">
+        <div className="flex items-center gap-2 rounded-(--radius-control) border border-line bg-raised px-4 focus-within:border-accent">
           <Search aria-hidden="true" size={16} className="shrink-0 text-faint" />
           <input
             ref={searchRef}
@@ -433,7 +433,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenMemory}
-          className="flex w-full items-center gap-2 rounded-(--radius-pill) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="flex w-full items-center gap-2 rounded-(--radius-control) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Brain aria-hidden="true" size={16} className="text-muted" />
           Memory
@@ -444,7 +444,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onOpenSettings}
-          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-pill) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-control) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           <Settings aria-hidden="true" size={16} className="text-muted" />
           Settings
@@ -453,7 +453,7 @@ export default function Sidebar({
           type="button"
           onClick={onCycleTheme}
           suppressHydrationWarning
-          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-pill) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
+          className="mt-0.5 flex w-full items-center gap-2 rounded-(--radius-control) px-3 py-2 text-sm text-ink transition-colors hover:bg-raised"
         >
           {theme === "dark" ? (
             <Sun aria-hidden="true" size={16} className="text-muted" />

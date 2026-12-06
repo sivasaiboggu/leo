@@ -1,19 +1,22 @@
-/* Hallmark stamp: quiet desk lamp. Newsreader, warm paper #FDFCF8, lamplight amber #A85B12. */
-/* Critique: one accent, one serif, one spacing scale; no gradients, no glow, no second font. */
-/* Waivers: none. Dark theme keeps the same warm tokens, lightened for dark paper. */
+/* Hallmark stamp: a chalkboard in a quiet study. Bricolage Grotesque,
+   board green #1C2620, chalk #F2EFE3, chalk ochre #D9A441. */
+/* Critique: one face, one board, one chalk mark; no gradients, no glow,
+   no second font, no kickers above headings. */
+/* Waivers: none. Light theme is the same board in daylight: pale sage
+   ground, deep green ink, deep ochre. */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --leo-font-serif: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
+  --leo-font-board: var(--font-bricolage), "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --leo-font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   color-scheme: light;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-small: 0.5rem;
   --radius-control: 0.75rem;
-  --radius-panel: 1.75rem;
+  --radius-panel: 1rem;
   --radius-pill: 999px;
   --leo-text-display: clamp(2.75rem, 6vw, 4.5rem);
   --leo-text-section: clamp(2rem, 5vw, 3rem);
@@ -22,40 +25,41 @@
   --leo-text-reply: 1.0625rem;
   --leo-text-detail: 0.8125rem;
 
-  --leo-color-paper: #FDFCF8;
-  --leo-color-surface: #FFFEF9;
-  --leo-color-raised: #F3EDE0;
-  --leo-color-ink: #23211D;
-  --leo-color-muted: #6F6A5E;
-  --leo-color-faint: #756F61;
-  --leo-color-accent: #A85B12;
-  --leo-color-line: #E9E3D6;
-  --leo-color-line-strong: #D8D0BC;
-  --leo-color-accent-strong: #8A4A0E;
+  --leo-color-paper: #E9EDE2;
+  --leo-color-surface: #F2F4EB;
+  --leo-color-raised: #DFE5D3;
+  --leo-color-ink: #1E2B22;
+  --leo-color-muted: #55624F;
+  --leo-color-faint: #5B6A54;
+  --leo-color-accent: #8A6210;
+  --leo-color-line: #CFD6C2;
+  --leo-color-line-strong: #B4BFA4;
+  --leo-color-accent-strong: #6E4E0B;
   --leo-color-accent-soft: color-mix(in srgb, var(--leo-color-accent) 10%, var(--leo-color-surface));
-  --leo-color-lamplight: #E0A458;
-  --leo-color-on-accent: #FDFCF8;
+  --leo-color-chalk: #B98A2E;
+  --leo-color-on-accent: #F2F4EB;
   --leo-color-error: var(--leo-color-ink);
   --color-scrim: color-mix(in srgb, var(--leo-color-ink) 40%, transparent);
   --shadow-panel: 0 20px 64px color-mix(in srgb, var(--leo-color-ink) 18%, transparent);
 
   /* Dark theme values, declared here in the token block so every colour
-     on the page comes from :root. :root.dark below only points at these. */
-  --leo-color-paper-dark: #211C16;
-  --leo-color-surface-dark: #2A231B;
-  --leo-color-raised-dark: #372E22;
-  --leo-color-ink-dark: #F2EBDF;
-  --leo-color-muted-dark: #B3A58F;
-  --leo-color-faint-dark: #9C8E74;
-  --leo-color-accent-dark: #E0A458;
-  --leo-color-accent-strong-dark: #E5B160;
-  --leo-color-line-dark: #3A3226;
-  --leo-color-line-strong-dark: #4A4030;
-  --leo-color-on-accent-dark: #211C16;
+     on the page comes from :root. :root.dark below only points at these.
+     Dark is the board at night, the world as it is meant to be seen. */
+  --leo-color-paper-dark: #1C2620;
+  --leo-color-surface-dark: #222E26;
+  --leo-color-raised-dark: #2C3A30;
+  --leo-color-ink-dark: #F2EFE3;
+  --leo-color-muted-dark: #B7C2AE;
+  --leo-color-faint-dark: #8B9A86;
+  --leo-color-accent-dark: #D9A441;
+  --leo-color-accent-strong-dark: #E8BC5E;
+  --leo-color-line-dark: #36443A;
+  --leo-color-line-strong-dark: #4A5A4E;
+  --leo-color-on-accent-dark: #1C2620;
 }
 
 @theme inline {
-  --font-sans: var(--leo-font-serif);
+  --font-sans: var(--leo-font-board);
   --font-mono: var(--leo-font-mono);
   --color-paper: var(--leo-color-paper);
   --color-surface: var(--leo-color-surface);
@@ -88,7 +92,7 @@
   --leo-color-faint: var(--leo-color-faint-dark);
   --leo-color-accent: var(--leo-color-accent-dark);
   --leo-color-accent-strong: var(--leo-color-accent-strong-dark);
-  --leo-color-lamplight: #E5B160;
+  --leo-color-chalk: #D9A441;
   --leo-color-line: var(--leo-color-line-dark);
   --leo-color-line-strong: var(--leo-color-line-strong-dark);
   --leo-color-on-accent: var(--leo-color-on-accent-dark);
@@ -106,7 +110,7 @@
   body {
     background-color: var(--leo-color-paper);
     color: var(--leo-color-ink);
-    font-family: var(--leo-font-serif);
+    font-family: var(--leo-font-board);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -273,11 +277,10 @@ dialog::backdrop {
   transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 
-/* The composer lifts gently on focus: a soft shadow and the amber
-   border, so the one place that invites you in answers back. */
+/* The composer answers focus with the chalk border only: one border,
+   no shadow lift, so elevation stays declared once. */
 .composer:focus-within {
   border-color: var(--leo-color-accent);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--leo-color-ink) 10%, transparent);
 }
 
 .message-markdown {
@@ -359,7 +362,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
 }
 
 /* The welcome hero is wider than the transcript: words on one side,
-   the dusk window on the other. */
+   the board panel on the other. */
 .chat-measure-wide {
   inline-size: min(100% - 2.5rem, 56rem);
   margin-inline: auto;
@@ -374,9 +377,9 @@ button:not(:disabled):active:focus-visible { transform: none; }
   position: relative;
 }
 
-/* The welcome grid: words left, the dusk window right on wide
-   screens; on phones the window sits between the subhead and the
-   prompts, so the evening shows early. */
+/* The welcome grid: words left, the board panel right on wide
+   screens; on phones the panel sits between the subhead and the
+   prompts, so the board shows early. */
 .welcome-grid {
   display: grid;
   gap: 2.5rem;
@@ -401,17 +404,16 @@ button:not(:disabled):active:focus-visible { transform: none; }
   }
 }
 
-/* A readout: small caps with a lamp dot, for the one live fact on a
-   screen. Letterspaced, quiet, tabular where it carries a number. */
+/* A plain line for the one live fact on a screen, with a chalk dot.
+   Plain small text, never a tracked small-caps label above a heading:
+   the heading carries its own weight. */
 .readout {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.333;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--leo-color-faint);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--leo-color-muted);
 }
 
 .readout-dot {
@@ -422,10 +424,10 @@ button:not(:disabled):active:focus-visible { transform: none; }
   background: var(--leo-color-accent);
 }
 
-/* The dusk window: the generative evening framed like the window at
-   the desk, 28px corners, hairline frame. The canvas fills the
-   window; the light controls sit at its foot, over the evening, on
-   paper. The window clears as the scroll story comes in, through
+/* The board panel: the generative chalk field framed like the board
+   on the wall, 16px corners, hairline frame. The canvas fills the
+   panel; the board controls sit at its foot, over the field, on
+   surface. The panel clears as the scroll story comes in, through
    --dusk-clear, and comes back when the reader scrolls up. */
 .dusk-window {
   position: relative;
@@ -469,9 +471,9 @@ button:not(:disabled):active:focus-visible { transform: none; }
   max-inline-size: none;
 }
 
-/* Lamplight dust: the generative field behind the welcome view. The
-   canvas is decorative only and sits under the words, so the headline
-   stays perfectly readable. */
+/* Chalk dust: the generative field on the board panel. The canvas is
+   decorative only and sits under the words, so the headline stays
+   perfectly readable. */
 .dusk-canvas {
   position: absolute;
   inset: 0;
@@ -484,7 +486,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   z-index: 1;
 }
 
-/* The light controls: a quiet disclosure under the prompts. */
+/* The board controls: a quiet disclosure under the prompts. */
 .dusk-controls {
   margin-block-start: 2rem;
   font-size: var(--leo-text-detail);
@@ -582,8 +584,8 @@ button:not(:disabled):active:focus-visible { transform: none; }
   font-variant-numeric: tabular-nums;
 }
 
-/* The dusk window on the About page is shorter: a strip of evening,
-   not the full window. */
+/* The board panel on the About page is shorter: a strip of board,
+   not the full panel. */
 .dusk-window-short {
   min-block-size: 16rem;
 }
@@ -606,9 +608,9 @@ button:not(:disabled):active:focus-visible { transform: none; }
   letter-spacing: -0.02em;
 }
 
-/* The route: one lamplight line that draws itself down the steps as
+/* The route: one chalk line that draws itself down the steps as
    the reader scrolls, with a dot at each step. The line is an SVG
-   path whose dash offset the scroll writes; the dots fill amber as
+   path whose dash offset the scroll writes; the dots fill chalk as
    their step turns active. Under reduced motion the route is fully
    drawn from the start. */
 .lamp-route {
@@ -663,7 +665,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   inline-size: 8rem;
   block-size: 8rem;
   border-radius: 9999px;
-  background: var(--leo-color-lamplight);
+  background: var(--leo-color-chalk);
 }
 
 .lamp-chapters {
@@ -702,10 +704,8 @@ button:not(:disabled):active:focus-visible { transform: none; }
 }
 
 .lamp-chapter-number {
-  font-size: 0.75rem;
-  line-height: 1.333;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   color: var(--leo-color-faint);
 }
 
@@ -767,38 +767,38 @@ button:not(:disabled):active:focus-visible { transform: none; }
   }
 }
 
-/* The lamplight rule: a short amber rule under the welcome headline,
-   with one slow drift of warm light along it. The drift runs once,
-   starting at first paint after a short pause, then settles into
-   stillness: it is a one-shot animation, never a loop. The highlight
-   is decorative only, so no text sits on it. Reduced motion turns it
-   off through the global reduced-motion rule in this sheet. */
-.lamplight-rule {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9999px;
+/* The chalk line: one slightly uneven chalk stroke under the welcome
+   headline, drawn once on mount over 900ms after a short 350ms pause,
+   then resting. The path carries pathLength 100, so the dash is the
+   whole line; its resting state is fully drawn, so reduced motion
+   shows the finished line with no animation at all. */
+.chalk-line {
+  display: block;
+  width: 7rem;
+  height: 0.75rem;
 }
 
-.lamplight-drift {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 0.75rem;
-  background: var(--leo-color-lamplight);
-  animation: lamplight-drift 2000ms var(--ease-out) 350ms both;
+.chalk-line path {
+  fill: none;
+  stroke: var(--leo-color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
 }
 
-@keyframes lamplight-drift {
-  from {
-    transform: translateX(-14px);
-    opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .chalk-line path {
+    animation: chalk-draw 900ms var(--ease-out) 350ms both;
   }
-  70% {
-    opacity: 1;
+}
+
+@keyframes chalk-draw {
+  from {
+    stroke-dashoffset: 100;
   }
   to {
-    transform: translateX(34px);
-    opacity: 0;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -837,7 +837,7 @@ button:not(:disabled):active:focus-visible { transform: none; }
   text-align: start;
   padding: 0.75rem 1rem;
   border: 1px solid var(--leo-color-line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--leo-color-muted);
   font-size: var(--leo-text-detail);
   background: var(--leo-color-surface);

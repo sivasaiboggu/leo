@@ -24,10 +24,10 @@ export const messageVariants: Variants = {
 };
 
 /** The welcome view arrives in a short staged entrance: headline,
-    then rule, then subhead, then the three prompts one by one. The
-    lamplight drift on the rule is CSS (globals.css) and starts at
-    first paint, after its own short pause, so it runs while the
-    headline fades in. */
+    then chalk line, then subhead, then the three prompts one by one. The
+    chalk line draws itself in CSS (globals.css) and starts at first
+    paint, after its own short pause, so it draws while the headline
+    fades in. */
 export const welcomeVariants: Variants = {
   hidden: {},
   visible: {

@@ -42,7 +42,6 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between px-6 pb-4 pt-6">
           <div>
-            <p className="readout">What Leo keeps</p>
             <h2 id="memory-title" className="mt-2 text-2xl font-medium">
               Memory
             </h2>
@@ -87,7 +86,7 @@ export default function MemoryPanel({ open, memories, onClose, onAdd, onDelete, 
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="action-primary flex items-center gap-1.5 rounded-(--radius-pill) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
+              className="action-primary flex items-center gap-1.5 rounded-(--radius-control) bg-accent px-5 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-strong disabled:bg-raised disabled:text-muted"
             >
               <Plus aria-hidden="true" size={16} />
               {busy ? "Saving…" : "Save fact"}
